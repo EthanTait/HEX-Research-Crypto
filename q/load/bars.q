@@ -14,7 +14,7 @@ files:{[tbl;d]
 
 / one file -> typed table with the course column names. no sym or date yet
 readFile:{[tbl;path]
-  t:(.schema.types tbl;enlist ",") 0: system "zcat ",path;
+  t:(.schema.types tbl;enlist ",") 0: system "gzip -dc ",path;
   if[not cols[t]~.schema.cols tbl; '"header mismatch: ",path];
   if[1440<>count t; '"not 1440 rows: ",path];
   t:update ts_end:ms2ts ts_end from t;

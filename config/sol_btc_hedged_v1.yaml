@@ -1,0 +1,43 @@
+name: sol_btc_hedged_v1
+status: development_comparison_not_frozen
+symbol: SOLUSDT
+hedge_symbol: BTCUSDT
+data_start: '2023-11-01'
+start: '2024-01-01'
+end: '2024-12-31'
+capital_usd: 100000.0
+budget_basis: combined_absolute_SOL_and_BTC_entry_notional
+beta_window_days: 7
+beta_lag_minutes: 1
+beta_definition: trailing_pairwise_OLS_SOL_on_BTC_masked_log_returns
+hedge_notional: minus_decision_time_beta_times_SOL_entry_notional
+freeze_beta_and_quantities_at_entry: true
+entry_threshold: 3.0
+ramp_width: 1.5
+decision_interval_minutes: 5
+entry_delay_minutes: 1
+hold_minutes: 10
+forecast_scale_days: 7
+minimum_scale_observations: 1440
+taker_fee_bps: 5.0
+cost_basis: observed_bid_ask_and_actual_fill_notional_on_both_legs
+exit_rule: first_jointly_valid_SOL_and_BTC_quote_at_or_after_scheduled_exit
+funding_modeled: false
+market_impact_modeled: false
+compounding: false
+bootstrap_seed: 42
+bootstrap_samples: 2000
+block_days: 7
+signals:
+  - raw_seven
+  - residual_seven
+  - raw_own_history
+  - residual_own_history
+raw_forecast_source: output/frozen/sol_long_10m_v1/output/checkpoint15/checkpoint15_20261123T231613Z_dc827fb9/raw_sol_y5_full_predictions.pkl
+residual_forecast_source: output/checkpoint15/checkpoint15_20261123T231613Z_dc827fb9/residual_y5_full_predictions.pkl
+frozen_tickets_source: output/frozen/sol_long_10m_v1/output/checkpoint22/checkpoint22_20261124T000313Z_444d42a1/sol_seven_hold10_tickets.pkl
+controls:
+  matched_SOL_leg: identical_SOL_quantity_entry_and_exit_as_each_hedged_trade
+  unhedged_frozen: historical_reference_different_SOL_exposure_not_a_matched_capital_comparison
+  cash: true
+protected_data_access_authorized: false

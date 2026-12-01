@@ -1,0 +1,76 @@
+# frozen by hank; changes require a new version, never edit this specification
+name: sol_long_10m_v1
+frozen_on: '2026-11-24'
+status: frozen_development_candidate
+symbol: SOLUSDT
+leader: BTCUSDT
+forecast_model: sol_seven
+features: [btc_ema3_15, gap15, gap60, own_ema3, tib, tib_diff, btc_vol]
+control_features: [own_ema3, tib]
+eligibility:
+  lagged_raw_book_required: true
+  book_lag_minutes: 1
+  book_is_model_input: false
+  rule: preserve Checkpoint15 matched-feature eligibility and original stale/missing masks
+training:
+  target: raw_sol_y5
+  target_definition: next_5_minute_raw_log_midreturn_sum_divided_by_trailing_follower_return_rms
+  horizon_minutes: 5
+  target_volatility_halflife_minutes: 1440
+  target_volatility_min_periods: 360
+  beta_window_days: 7
+  window_days: 60
+  refit_days: 7
+  purge_minutes: 5
+  model: ridge
+  alpha_per_training_row: 1.0
+  target_clip: 5.0
+  feature_clip: 5.0
+  standardization: training_only_mean_and_standard_deviation
+strategy:
+  side: long_only
+  decision_interval_minutes: 5
+  decision_grid: UTC_minutes_since_midnight_modulo_5_equals_0
+  entry_delay_minutes: 1
+  hold_minutes: 10
+  holding_period_selection: fixed_no_adaptive_selector
+  score: forecast_divided_by_prior_7_calendar_day_forecast_standard_deviation
+  forecast_scale_days: 7
+  minimum_scale_observations: 1440
+  forecast_scale_shift_minutes: 1
+  entry_threshold: 3.0
+  ramp_width: 1.5
+  weight: clip((score_minus_3)/1.5,0,1)
+  capital_usd: 100000.0
+  quantity: capital_usd_times_weight_divided_by_entry_mid
+  overlapping_positions: false
+  entry_fill: observed_ask
+  exit_fill: observed_bid
+  taker_fee_bps_per_transaction: 5.0
+  fee_notional: actual_fill_notional_each_side
+  invalid_entry_quote: skip
+  invalid_exit_quote: first_subsequent_valid_quote_before_year_end_else_error
+  same_timestamp_paid_close_reopen: true
+  allow_scheduled_exit_at_or_after_year_end: false
+  compounding: false
+  btc_hedge: false
+  funding_modeled: false
+  market_impact_modeled: false
+  capital_depletion_stop: false
+reporting:
+  development_start: '2024-01-01'
+  development_end: '2024-12-31'
+  control: own_history_hold10
+  baseline: sol_seven_hold5
+  cash: true
+  extra_slippage_bps_per_transaction: [0.0, 0.5, 1.0, 2.0]
+  interpretation: fixed_reference_budget_PnL_not_compounded_portfolio_return
+  selection_disclosure: asset_side_threshold_and_hold_chosen_after_inspecting_development_results
+  protected_data_access_authorized: false
+references:
+  forecast_run: checkpoint15_20261123T231613Z_dc827fb9
+  result_run: checkpoint22_20261124T000313Z_444d42a1
+  result_arm: sol_seven_hold10
+  result_notebook: python/notebooks/Checkpoint22.ipynb
+  archive: output/frozen/sol_long_10m_v1
+  manifest: reports/frozen/sol_long_10m_v1_manifest.json

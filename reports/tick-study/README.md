@@ -1,27 +1,22 @@
-# Tick study (separate deliverable, decided 2026-11-09)
+# Reserved ticks: optional forward evaluation
 
-Hank has been capturing tick data (trades and quotes) since mid-October 2026 and will have about two months by the end of the course. This is a **separate pathway** from the 1-minute thesis: it does not feed the improvement loop, it does not touch the 2024 walk-forward or the 2025 holdout, and it is an extra deliverable only if it holds. If it does not hold, the 1-minute result stands on its own.
+Updated November 30, 2026. The selected presentation candidate is [Checkpoint31](../../research/notebooks/Checkpoint31.ipynb): five-minute BTC-relative SOL forecasts with a secondary unhedged long-only application. Tick work is not required to present it. All collected ticks remain reserved; this document authorizes no performance inspection, fitting or replay.
 
-## Question
+Hank previously reported approximately 32 GB compressed over five weeks. Exact venue, symbols, dates, fields and coverage remain to be documented. This capture is separate from the guarded 2025 historical holdout.
 
-Does the BTC-hedged spread forecast work **quote by quote**, the way the desk we pitched it to would run it, rather than on 1-minute bars? Two parts:
+## Future evaluation contract
 
-1. **Forward test of the frozen 1-minute model.** Aggregate the ticks to 1-minute bars in q (same schema as `l1bar` / `tradebar`), run the frozen `spread_v3` model and the mock desk exactly as on 2024. The capture is a period the archive never saw, so this is the cleanest out-of-sample check we can make. About 60 daily observations: enough for a sign and a CI, not for tuning.
-2. **Event-time version.** Recompute the features and the target on the quote stream (returns from mid updates, catch-up gap over the last N quotes or seconds, trade imbalance over a rolling window), score the forecast at second horizons, and run the desk in event time through the Java replay engine (`docs/ARCHITECTURE.md`, layer 3). The lag profile at second horizons is the first result: on 1-minute bars the BTC lead sits at lag 0, and this is where we find out whether ticks can see it.
+Use compatible one-minute aggregates to evaluate the same **five-minute residual target**, own-history control and fixed selected rules, rather than silently returning to a next-minute raw-return target. Preserve the source timestamp, stale-data, beta and scale conventions. Any secondary SOL PnL must retain its unhedged interpretation and explicitly reconcile venue-specific spreads, fees and funding availability. Minute aggregates still do not validate queue/fill realism or a parent-order/TWAP application.
 
-## Rules
+No portion of the reserved capture is available for choosing features, windows, lags, targets or thresholds by default. Resolve the training/refit gap between the historical archive and capture without silently training on reserved ticks. Five weeks of ticks provide roughly five weeks of day-level evidence, not billions of independent outcomes.
 
-- Nothing here changes a decision made on the 1-minute data. Model, features and desk parameters are frozen before the first tick is read for part 1.
-- Part 1 is opened once and logged, like the 2025 holdout (`/holdout` with the tick config).
-- Part 2 is exploratory and says so: its own survey, its own registry lines (`split: tick`).
-- Hank owns the data slot (`q/schema/tick.q`, `q/load/tick.q`, `docs/DATA.md` section 2); the pipeline code is shared.
+## Before any future performance access
 
-## Layout (to be filled once the capture is described: venue, symbols, tables, dates, format)
+- [ ] Document venue, symbols, boundaries, timestamp semantics, duplicates, gaps and reconnects through operational checks without signal/performance exploration.
+- [ ] Resolve compatibility and verify aggregation on synthetic or separate non-holdout fixtures.
+- [ ] Specify/freeze the evaluation, baselines, fitting/refit policy, selected application rules, metrics and acceptance criteria.
+- [ ] Implement tick-specific access enforcement; the historical date guard alone does not protect tick data.
+- [ ] Disclose prior exposure and obtain explicit authorization for the declared evaluation.
+- [ ] Save all declared results, including negative transfer, with config/revision and `split: tick_holdout`.
 
-```
-reports/tick-study/
-├── README.md               <- this file
-└── PLAN.md                 <- steps, once the capture is described
-config/holdout_tick.yaml    <- dates and the frozen model
-q/schema/tick.q, q/load/tick.q, q/lib/tick.q   <- trade, quote, bars1m, grid, markout
-```
+Tick schema/loading/aggregation/access enforcement remain deferred. No tick replay engine has been implemented for the current study. Hank owns the capture integration slot. Current delivery plan: [PREDICTION_PLAN.md](../../docs/PREDICTION_PLAN.md).

@@ -1,69 +1,64 @@
-# Evaluation protocol
+# Evaluation: selected BTC-relative SOL forecast
 
-Shared by every idea. It exists because of two risks we flagged in ideation:
+Updated November 30, 2026. This describes the existing [Checkpoint31](../research/notebooks/Checkpoint31.ipynb) evaluation selected by Hank, not a retroactive preregistration. [THESIS.md](THESIS.md) defines the target; [the saved-result summary](../reports/checkpoint31.md) gives the evidence. Checkpoint32's participation extension was rejected. No new search is authorized by this protocol.
 
-1. **Event trap:** a few crashes or squeezes produce most of the "signal", and the result is really about three days.
-2. **Undefined success:** without a metric fixed in advance, the thesis drifts to whatever the data happened to show.
+## Data and chronology
 
-So the rule is: **each idea states its metrics in the table at the bottom before we look at out-of-sample results.** Changing them afterwards goes in `DECISIONS.md` with a reason.
-
-## 1. Sample discipline
-
-- **Walk-forward (sliding) in-sample / out-of-sample windows**, as in the Lecture 4 signal-optimization slide: fit on IS, evaluate on the next OOS block, slide forward. No shuffled cross-validation, because time series leak.
-- A **final holdout** (e.g. the last 2-3 weeks) is left untouched until the method is frozen. We look at it once.
-- Hyperparameters (windows, half-lives, thresholds) are chosen on IS only. These are the IS/OOS rules from MSQF Quant Methods.
-
-## 2. Primary metric: per-day, rank-based, vol-normalized
-
-- Forecast target: forward return over horizon h **divided by current EWMA vol**, so high-vol days don't dominate by scale alone.
-- Metric: **rank IC** (Spearman correlation of signal against target) **computed per day**.
-- Report: **median daily IC**, **% of days with IC > 0**, and the IC distribution, not only the pooled number. One crash day then counts as one observation.
-
-## 3. Robustness checks (run for every headline number)
-
-| Check | Why |
+| Period | Role |
 |---|---|
-| Drop the top 5 days by realized vol, re-run | Is it just an event effect? |
-| Block bootstrap by day for CIs | Intraday observations are not independent |
-| Newey-West standard errors when forward windows overlap | Lecture 4: overlapping 5-min windows produce spurious autocorrelation |
-| Split by regime (high/low vol, weekday/weekend, Asia/EU/US hours) | Is it stable, or does one regime drive it? |
-| Winsorize or cbrt-transform features (Lecture 4 "reducing tails") | Keeps correlations from being driven by the tails |
-| Placebo / surrogate null (e.g. circular time-shift of one series) | Separates real structure from artefacts like autocorrelation, stale prices or tick size |
+| 2023 | Historical survey/setup; Nov–Dec supplies initial 2024 training history |
+| Jan–Dec 2024 | Repeatedly inspected walk-forward development and candidate selection |
+| Jan–Nov 2025 | Separate guarded holdout; disclose any prior EDA/performance exposure before claiming it untouched |
+| Later tick capture | Reserved forward evaluation; compatibility, training gap and access controls remain unresolved |
 
-## 4. Forecast comparison
+No shuffled splits. Saved forecasts come from 60-day training windows, weekly test blocks, five-minute purging and training-only scaling/clipping. The target uses five future residual bars, so overlapping minute observations are dependent. Checkpoint31 evaluates existing forecasts rather than fitting again.
 
-Any claim that "model A beats model B" uses a **Diebold-Mariano test** on OOS loss differentials, not just two IC numbers side by side.
+## Forecast comparisons
 
-For probability or classification forecasts, check **calibration**: predicted versus realized hit rates by bucket, with Kupiec/Christoffersen-style tests (the VaR backtesting framework from MSQF Risk Management, applied to signal forecasts).
+Primary target is the five-minute volatility-scaled BTC-relative SOL log-return sum, with lagged seven-day return beta and no regression-intercept subtraction. Match seven-feature and own-history forecasts on identical rows, dates and units. Zero is a prediction-loss baseline; a constant forecast has no defined rank IC.
 
-## 5. Economic value (tiered, reported honestly)
-
-1. **Mid-to-mid PnL:** the Lecture 4 method (position proportional to signal, cumulative forward return).
-2. **After costs:** spread crossing plus taker fees at a stated fee tier.
-3. **After latency:** repeat 2 with decision latency L in {0, 10ms, 100ms, 1s}. Lecture 4 already shows a 1-minute entry delay degrading PnL.
-4. Sharpe, drawdown, turnover, number of trades.
-
-A result that dies at step 2 or 3 is still a result: "the effect is statistically real but not harvestable at retail fees and latency" is a legitimate conclusion.
-
-## 5b. Hedged spread specifics (2026-11-05)
-
-- Position: long follower j, short beta_j * BTC notional (or the reverse), size proportional to the forecast, held for h bars (Lecture 5 backtest).
-- Costs on **both legs**: taker fee (about 5 bps per side) plus half the spread on each leg at entry and exit. State the fee tier.
-- Stages, each one a line on the cumulative PnL chart: mid-to-mid -> fees + spread -> one-bar delay -> funding (later).
-- Long and short legs reported separately (Lecture 9).
-- Sharpe annualized with 525,600 minutes per year (crypto trades 24/7).
-
-## 6. Pre-registration (filled 2026-11-05, before any OOS result)
-
-| Item | Value |
+| Metric | Interpretation |
 |---|---|
-| Target variable and horizon(s) | y_j(t,h): forward BTC-hedged spread of follower j, vol-scaled (`THESIS.md`). h = 5 primary; 1, 15 reported |
-| Primary metric | Median daily rank IC (Spearman) on the 2024 walk-forward |
-| Judging metric | Cumulative net PnL of the hedged position, costs on both legs |
-| Benchmark it must beat | (1) best standalone feature (chosen on 2023), (2) static "BTC leads" forecast, (3) zero |
-| Significance test | Day-block bootstrap CI on median daily IC; Diebold-Mariano vs the static baseline |
-| Robustness checks that must pass | Drop top 5 vol days; per-follower results; weekday vs weekend; circular time-shift placebo |
-| What counts as a null result | Lead concentrated at lag 0, or combined forecast not better than the best feature beyond 1 bootstrap s.e. |
-| Holdout period | 2025-01-01 to 2025-11-30, opened once, logged in `experiments/registry.jsonl` |
+| Median daily Spearman IC | Ranking of forecasts against residual returns within each day |
+| Positive-IC day percentage | Fraction among days with defined IC; report eligible day count |
+| Paired daily IC gain | Median of daily seven-feature-minus-own-history IC differences |
+| RMSE/MAE | Magnitude error on unclipped evaluation labels; show scaled units and residual bps |
+| Paired MSE reduction | Mean daily baseline loss minus candidate loss; positive favors candidate |
+| Coverage | Valid labels, predictions, reporting dates and exclusions |
 
-**Change 2026-11-07 (logged in `DECISIONS.md`):** the judging metric is now the value of the forecast to a mock desk with a book (net PnL with the forecast minus the same desk without it, on the same observed flow, fees on every leg), with a circular time-shift placebo required to be ~0. The standalone hedged position is kept as the diagnosis of why a 1-2 bps, 5-minute edge cannot pay four taker fills. Reason: the forecast's size and speed, measured on the 2024 walk-forward, not a bad result being hidden.
+Convert scaled prediction errors to residual bps using decision-time sigma_e. Those units are residual log-return bps, not unhedged SOL trading returns. Do not score raw-target forecasts directly against residual labels or compare native ICs as though targets were identical.
+
+Forecast metrics preserve Checkpoint15's source-file reporting dates: the midnight bar belongs to the preceding day. PnL uses actual calendar entry/exit times and daily marks. Consequently, these daily groupings serve different purposes and should not be silently substituted.
+
+Checkpoint31 uses seven-calendar-day paired block intervals, 2,000 resamples and seed 42. Missing forecast days remain on the calendar for conditional resampling. Paired daily IC gain is not the difference between two headline median ICs. IC gains do not establish loss gains, accurate expected-return calibration, cointegration, or causal BTC leadership.
+
+## Secondary trading comparison
+
+| Arm | Purpose |
+|---|---|
+| `relative_seven` | Selected long-only SOL application of seven-feature relative forecasts |
+| `relative_own_history` | Same target and trading policy with own-history inputs |
+| `raw_seven_control` | Same policy applied to raw SOL forecasts; reproduce frozen $25,791.78 reference |
+| `raw_own_history_control` | Own-history raw-target comparison |
+| Cash | Zero position and PnL |
+
+All tradable arms use a fixed $100k SOL entry-notional cap, score threshold3/ramp1.5, five-minute decisions, one-minute delay and ten-minute hold. Schedules are independent: different forecasts can enter at different times. There is no traded BTC hedge. Require saved-score parity, exact frozen raw-control reproduction, positive long quantities, notional limits and reconciliation of gross PnL, spreads, fees and daily marks.
+
+Charge observed ask/bid spreads and 5 bps on each actual fill notional. Only valid SOL quotes gate fills; BTC availability remains part of inherited feature construction. Skip invalid entries and delay invalid exits to the first valid SOL quote. Do not invent intraminute fills. Preserve year-end restrictions, nonoverlap and paid same-timestamp close/reopen.
+
+Report gross/net dollars, turnover, costs, January–June and July–December, worst marked day, daily marked maximum drawdown, top-five winners and PnL excluding them, and 0/0.5/1/2 extra bps per transaction. Daily mark bootstrap comparisons include zero-trade days. Missing factor endpoints are excluded from SOL/BTC HAC regressions; factor diagnostics do not create a hedge or selection-adjusted alpha.
+
+## Rejected participation extension
+
+Checkpoint32 reused the same forecasts at thresholds 3/2.5/2. Original sizing above3 remained unchanged; newly eligible lower-score trades used a fixed one-third weight. This discontinuous rule was explicit and not optimized. Each schedule was rebuilt independently. Band attribution and retained/displaced baseline tickets reconcile overall policy changes.
+
+The seven-feature net results were $14,406.70 / $5,561.08 / −$19,858.86. Both lower gates worsened concentration and downside; Hank retained Checkpoint31. This rejects these policies under the recorded assumptions, not every possible higher-frequency strategy.
+
+## Reporting and final evaluation
+
+- Distinguish the primary predictive result from secondary, unhedged directional PnL.
+- Disclose repeated development, asset/side/threshold/holding selection and all comparisons; block intervals are not multiple-testing adjusted.
+- The baseline five best trades contribute $19,912.78; removing them leaves −$5,506.08. Removal is a sensitivity check, not an unbiased return estimate.
+- Dollar PnL is not a compounded account return. The model omits funding, impact, margin, liquidation and capital depletion; daily drawdown can miss intraday losses.
+- No protected-data evaluation or formal checksum freeze has been completed by selecting the presentation candidate. Before a future holdout, specify baselines, fitting/refit policy, metrics and acceptance criteria and disclose prior exposure. Hank must explicitly authorize the guarded evaluation.
+- Preserve original registry entries, frozen artifacts and negative results. Record new metrics only when research is actually run.

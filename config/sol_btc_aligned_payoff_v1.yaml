@@ -1,0 +1,51 @@
+name: sol_btc_aligned_payoff_v1
+status: prepared_for_Hank_to_run
+symbol: SOLUSDT
+hedge_symbol: BTCUSDT
+data_start: '2023-11-01'
+start: '2024-01-01'
+end: '2024-12-31'
+forecast_source_directory: output/checkpoint15/checkpoint15_20261123T231613Z_dc827fb9
+score_reference_directory: output/checkpoint25/checkpoint25_20261130T180322Z_336d9755
+trade_reference_directory: output/checkpoint28/checkpoint28_20261130T194610Z_13b9abd2
+regime_directory: output/checkpoint27/checkpoint27_20261130T193600Z_8c295822
+features: [btc_ema3_15, gap15, gap60, own_ema3, tib, tib_diff, btc_vol]
+model_groups: [own_history, seven]
+matched_targets: [original_h5, aligned_h10]
+target:
+  new_label: delayed_entry_frozen_beta_simple_SOL_minus_BTC_gross_return
+  entry_delay_minutes: 1
+  hold_minutes: 10
+  entry_price: both_leg_entry_mids
+  exit_rule: first_jointly_valid_quote_at_or_after_scheduled_exit_before_year_end
+  beta: decision_time_lagged_7day_beta_frozen_through_exit
+  scale: existing_sigma_e_at_decision
+  units: gross_return_per_SOL_entry_notional_divided_by_sigma_e
+  costs_in_training_label: false
+walk_forward: {window_days: 60, test_days: 7, purge_bars: 11}
+require_actual_label_end_before_refit: true
+shared_training_rows_across_targets: true
+model: {alpha_per_row: 1.0, feature_clip: 5.0, target_clip: 5.0}
+capital_usd: 100000.0
+budget_basis: combined_absolute_SOL_and_BTC_entry_notional
+entry_threshold: 3.0
+ramp_width: 1.5
+score_gates: [3, 4, 5]
+policies: [long_only, short_only, two_sided]
+preserve_threshold3_sizing_at_stricter_gates: true
+decision_interval_minutes: 5
+entry_delay_minutes: 1
+hold_minutes: 10
+beta_window_days: 7
+beta_lag_minutes: 1
+forecast_scale_days: 7
+minimum_scale_observations: 1440
+taker_fee_bps: 5.0
+bootstrap_seed: 42
+bootstrap_samples: 2000
+block_days: 7
+extra_slippage_bps_per_transaction: [0.0, 1.0, 2.0]
+funding_modeled: false
+market_impact_modeled: false
+compounding: false
+protected_data_access_authorized: false

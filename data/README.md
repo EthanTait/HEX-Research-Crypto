@@ -10,3 +10,5 @@ data/
 ```
 
 See [`../docs/DATA.md`](../docs/DATA.md).
+
+Current use (November 30, 2026): historical one-minute bars support the selected five-minute BTC-relative SOL forecast and secondary unhedged long-only application. The 2025 evaluation archive and reserved ticks remain separately protected; documentation and presentation selection authorize no performance access. See [the evaluation protocol](../docs/EVALUATION.md).

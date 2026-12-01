@@ -1,0 +1,36 @@
+name: sol_relative_btc_long_only_v1
+status: prepared_for_Hank_to_run
+symbol: SOLUSDT
+start: '2024-01-01'
+end: '2024-12-31'
+data_start: '2023-11-01'
+forecast_source: output/checkpoint15/checkpoint15_20261123T231613Z_dc827fb9
+reference_source: output/checkpoint25/checkpoint25_20261130T180322Z_336d9755
+forecast_horizon_minutes: 5
+target_definition: sum_next_5_one_minute_SOL_log_returns_minus_each_minutes_lagged_beta_times_BTC_log_return_divided_by_decision_sigma_e
+subtract_regression_intercept: false
+beta_window_days: 7
+beta_lag_minutes: 1
+model_refit_in_this_experiment: false
+features: [btc_ema3_15, gap15, gap60, own_ema3, tib, tib_diff, btc_vol]
+control_features: [own_ema3, tib]
+side: long_only
+btc_hedge: false
+capital_usd: 100000.0
+budget_basis: SOL_entry_notional
+entry_threshold: 3.0
+ramp_width: 1.5
+decision_interval_minutes: 5
+entry_delay_minutes: 1
+hold_minutes: 10
+forecast_scale_days: 7
+minimum_scale_observations: 1440
+taker_fee_bps: 5.0
+extra_slippage_bps_per_transaction: [0.0, 0.5, 1.0, 2.0]
+bootstrap_seed: 42
+bootstrap_samples: 2000
+block_days: 7
+funding_modeled: false
+market_impact_modeled: false
+compounding: false
+protected_data_access_authorized: false

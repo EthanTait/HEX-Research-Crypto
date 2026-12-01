@@ -1,21 +1,5 @@
-# java/ (strategy replay layer)
+# Java: deferred execution proposal
 
-Event-driven replay of the hedged spread strategy: two legs, position state, decision delay, fees and spread per leg. Not needed for Milestone 1; created as a Maven project when the strategy needs state that is awkward to vectorize (see [`../docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md)).
+Updated November 30, 2026. The selected deliverable is five-minute BTC-relative SOL forecasting with a secondary unhedged long-only application in Python. **No Java engine, replay, parent-order scheduling or TWAP simulation is required.** See [the current plan](../docs/PREDICTION_PLAN.md).
 
-```
-java/
-├── pom.xml
-└── src/
-    ├── main/java/notset/
-    │   ├── feed/       # EventSource: time-ordered bars (now) or ticks (later) from q (javakdb) or exported files
-    │   ├── engine/     # single-threaded event loop, simulated clock, delay model
-    │   ├── exec/       # fill model, fees, spread per leg
-    │   ├── strategy/   # Strategy interface: onBar / onQuote / onTrade -> orders
-    │   └── report/     # fills + positions written back for evaluation in Python
-    └── test/java/notset/
-```
-
-Rules
-- Deterministic: single-threaded, and any randomness uses a seeded RNG.
-- Parameters come from the same `config/*.yaml` that Python uses.
-- First test: reproduce the vectorized Python PnL at zero delay and mid fills.
+This directory represents an earlier proposed event-driven execution layer. No Maven replay engine is implemented. A future execution study would need a separate specification and suitable event-level development data; the reserved tick capture is not implicitly available for that purpose. The current approximate taker accounting lives in `python/notset/eval/single_asset.py` and does not validate intraminute fills or order routing.

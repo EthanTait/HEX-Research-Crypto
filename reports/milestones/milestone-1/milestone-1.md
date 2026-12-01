@@ -1,5 +1,7 @@
 # Milestone 1: BTC-hedged spread forecast for alt perps
 
+> **Historical milestone record.** This document retains its November 2026 milestone scope and results. Current presentation selection is [Checkpoint31](../../../research/notebooks/Checkpoint31.ipynb): five-minute BTC-relative SOL prediction with an unhedged long-only application. See [the current result](../../checkpoint31.md) and [current work plan](../../../docs/PREDICTION_PLAN.md). Tasks, metrics and architecture below are historical, not new instructions to run research.
+
 **HEX Research**: Ethan Tait, Hank Rugg. Fordham MSQF, Crypto Algorithmic Trading. Submitted 2026-11-09.
 
 Everything in this document is produced by a script in `python/scripts/` from the repository `HEX-Research-Crypto`, at git commit `2c0bc98` plus the files listed in section 8. Every run that produced a number is one line in `experiments/registry.jsonl`.

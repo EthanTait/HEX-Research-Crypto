@@ -1,0 +1,685 @@
+[
+  {
+    "role": "cover",
+    "exemplar": "p",
+    "section": "HEX RESEARCH / CRYPTO FORECASTING",
+    "output_slide_id": "hex_slide_01",
+    "construction": "duplicate exemplar",
+    "object_map": {
+      "p": "hex_slide_01",
+      "i0": "hex_01_el_00",
+      "i1": "hex_01_el_01",
+      "rl_dark_title_kicker": "hex_01_el_02",
+      "rl_dark_title_accent": "hex_01_el_03"
+    },
+    "media_mapping": {},
+    "visible_text_by_object": {
+      "hex_01_el_00": "Forecasting Solana\u2019s\nBTC-relative return",
+      "hex_01_el_01": "Ethan Tait and Hank Rugg\n\nBlockchain, Cryptocurrency and Algorithmic Trading\nFordham MSQF | Fall 2026",
+      "hex_01_el_02": "HEX RESEARCH / CRYPTO FORECASTING"
+    },
+    "title": "Forecasting Solana\u2019s\nBTC-relative return",
+    "native_tables": [],
+    "speaker_notes": "We ask whether Bitcoin-related information helps forecast Solana beyond its SOL-only baseline.\nThe forecast is BTC-relative; the illustrative position is unhedged long SOL.\nThe evidence comes from chronological 2024 development predictions."
+  },
+  {
+    "role": "question",
+    "exemplar": "rl_content_07",
+    "section": "QUESTION / RELATIVE RETURNS",
+    "output_slide_id": "hex_slide_02",
+    "construction": "duplicate exemplar",
+    "object_map": {
+      "rl_content_07": "hex_slide_02",
+      "rl_title_7": "hex_02_el_00",
+      "rl_body_7": "hex_02_el_01",
+      "rl_dark_section_1": "hex_02_el_02",
+      "rl_dark_page_1": "hex_02_el_03"
+    },
+    "media_mapping": {},
+    "visible_text_by_object": {
+      "hex_02_el_00": "Can BTC information improve SOL forecasts?",
+      "hex_02_el_01": "Problem: SOL and BTC often move together.\nQuestion: can BTC information help predict SOL\u2019s relative return?\nComparison: seven inputs versus a SOL-only baseline.\nUsers: crypto traders deciding when to buy SOL.\nApplication: buy SOL alone, with no BTC hedge.",
+      "hex_02_el_02": "QUESTION / RELATIVE RETURNS",
+      "hex_02_el_03": "02 / 18"
+    },
+    "title": "Can BTC information improve SOL forecasts?",
+    "native_tables": [],
+    "speaker_notes": "SOL and BTC share broad-market exposure; residual prediction asks what can be forecast beyond the estimated BTC relationship.\nPractical users are directional crypto traders or desks deciding when to add SOL exposure.\nA production implementation would need synchronized completed-minute SOL/BTC quotes and buy/sell-volume bars, trailing beta/volatility estimates, monitoring and scheduled fits.\nThis project implements research forecasts and a backtest, not a deployed service or parent-order execution system.\nThe control uses own momentum and flow on the same residual target and sample."
+  },
+  {
+    "role": "data",
+    "exemplar": "rl_content_04",
+    "section": "DATA / TIMING",
+    "output_slide_id": "hex_slide_03",
+    "construction": "duplicate exemplar",
+    "object_map": {
+      "rl_content_04": "hex_slide_03",
+      "rl_title_4": "hex_03_el_00",
+      "rl_trend_table": "hex_03_el_01",
+      "rl_trend_note": "hex_03_el_02",
+      "rl_dark_section_5": "hex_03_el_03",
+      "rl_dark_page_5": "hex_03_el_04"
+    },
+    "media_mapping": {},
+    "visible_text_by_object": {
+      "hex_03_el_00": "One-minute data; five-minute forecasts",
+      "hex_03_el_02": "2023: setup and initial training | 2024: weekly forecasts using only past data\nBinance perpetual futures; SOL + BTC. Independent 2025 testing is still pending.",
+      "hex_03_el_03": "DATA / TIMING",
+      "hex_03_el_04": "03 / 18"
+    },
+    "title": "One-minute data; five-minute forecasts",
+    "native_tables": [
+      [
+        [
+          "Data",
+          "Use",
+          "Timing control"
+        ],
+        [
+          "Best quotes",
+          "Mid returns; bid/ask costs",
+          "Exclude carried prices and next bar"
+        ],
+        [
+          "Trades",
+          "Buy/sell imbalance",
+          "Use completed minute data"
+        ],
+        [
+          "Book",
+          "Shared data check; extra input",
+          "Shift snapshots one minute"
+        ]
+      ]
+    ],
+    "speaker_notes": "The archive covers 2023 through November 2025, but no independent 2025 performance result is presented.\n2023 supplies setup and November\u2013December history for the first 2024 training window.\nThe 2024 sample contains 515,024 scored rows and 364 days with defined IC.\nMaintain one shared minute grid, mask stale and post-stale return bars, and shift book snapshots one minute.\nq and PyKX provide the data; Python performs feature construction and research."
+  },
+  {
+    "role": "target",
+    "exemplar": "rl_content_07",
+    "section": "METHOD / TARGET",
+    "output_slide_id": "hex_slide_04",
+    "construction": "duplicate exemplar",
+    "object_map": {
+      "rl_content_07": "hex_slide_04",
+      "rl_title_7": "hex_04_el_00",
+      "rl_body_7": "hex_04_el_01",
+      "rl_dark_section_1": "hex_04_el_02",
+      "rl_dark_page_1": "hex_04_el_03"
+    },
+    "media_mapping": {},
+    "visible_text_by_object": {
+      "hex_04_el_00": "What does \u201cBTC-relative return\u201d mean?",
+      "hex_04_el_01": "Adjustment: SOL return \u2212 beta \u00d7 BTC return.\nExample: +0.30% \u2212 1.3 \u00d7 (+0.20%) = +0.04% (one-minute illustration).\nTarget: add the next five adjusted returns; divide by current volatility.\nBeta: SOL\u2019s sensitivity to BTC, estimated from the past seven days.\nMeaning: positive values indicate SOL outperformance after BTC adjustment.",
+      "hex_04_el_02": "METHOD / TARGET",
+      "hex_04_el_03": "04 / 18"
+    },
+    "title": "What does \u201cBTC-relative return\u201d mean?",
+    "native_tables": [],
+    "speaker_notes": "The numeric example is illustrative and uses percentage log-return units; it is not an observed trade.\nWith SOL at +0.30%, BTC at +0.20% and beta 1.3, the BTC-adjusted residual is +0.04%, or four basis points.\nWe sum five future one-minute residuals and divide by decision-time residual RMS volatility.\nEach future residual uses that minute\u2019s own lagged seven-day beta; no return-regression intercept is subtracted.\nThe residual-volatility scale has a one-day half-life and minimum 360 observations.\nThis is a statistical forecast target. Trading SOL alone leaves market exposure.\nBeta uses data through the prior minute; no regression intercept is subtracted. Each future adjusted return uses that minute\u2019s lagged beta."
+  },
+  {
+    "role": "features_price",
+    "exemplar": "rl_content_04",
+    "section": "FEATURES / PRICE SIGNALS",
+    "output_slide_id": "hex_slide_05",
+    "construction": "duplicate exemplar",
+    "object_map": {
+      "rl_content_04": "hex_slide_05",
+      "rl_title_4": "hex_05_el_00",
+      "rl_trend_table": "hex_05_el_01",
+      "rl_trend_note": "hex_05_el_02",
+      "rl_dark_section_5": "hex_05_el_03",
+      "rl_dark_page_5": "hex_05_el_04"
+    },
+    "media_mapping": {},
+    "visible_text_by_object": {
+      "hex_05_el_00": "Inputs: BTC momentum and SOL\u2019s relative gaps",
+      "hex_05_el_02": "EMA = exponentially weighted moving average; recent returns get more weight.\nThe gaps measure SOL\u2019s recent return after adjusting for BTC.",
+      "hex_05_el_03": "FEATURES / PRICE SIGNALS",
+      "hex_05_el_04": "05 / 18"
+    },
+    "title": "Inputs: BTC momentum and SOL\u2019s relative gaps",
+    "native_tables": [
+      [
+        [
+          "Feature",
+          "Construction",
+          "Economic role"
+        ],
+        [
+          "BTC momentum",
+          "EMA3(rBTC) \u2212 EMA15(rBTC)",
+          "Recent change in BTC momentum"
+        ],
+        [
+          "15-minute gap",
+          "Sum: 15 minutes",
+          "SOL\u2019s recent BTC-adjusted return"
+        ],
+        [
+          "60-minute gap",
+          "Sum: 60 minutes",
+          "Longer BTC-adjusted return gap"
+        ]
+      ]
+    ],
+    "speaker_notes": "BTC momentum asks whether recent leader acceleration adds information beyond SOL history.\nThe gaps measure accumulated departures from the BTC-adjusted path.\nA negative gap means SOL has lagged; a negative fitted coefficient associates that with a positive future relative forecast.\nThis does not establish that SOL alone corrects the relationship.\nThe two gap horizons are complementary but correlated; Ridge handles overlap."
+  },
+  {
+    "role": "features_flow",
+    "exemplar": "rl_content_05",
+    "section": "FEATURES / FLOW & CONTEXT",
+    "output_slide_id": "hex_slide_06",
+    "construction": "duplicate exemplar",
+    "object_map": {
+      "rl_content_05": "hex_slide_06",
+      "rl_title_5": "hex_06_el_00",
+      "rl_risk_table": "hex_06_el_01",
+      "rl_risk_note": "hex_06_el_02",
+      "rl_dark_section_6": "hex_06_el_03",
+      "rl_dark_page_6": "hex_06_el_04"
+    },
+    "media_mapping": {},
+    "visible_text_by_object": {
+      "hex_06_el_00": "Inputs: SOL momentum, trading flow and volatility",
+      "hex_06_el_02": "Flow ranges: SOL [\u22121,1]; SOL minus BTC [\u22122,2]. No volume = missing.\nReturns and gaps have no fixed bounds; log volatility can be negative.",
+      "hex_06_el_03": "FEATURES / FLOW & CONTEXT",
+      "hex_06_el_04": "06 / 18"
+    },
+    "title": "Inputs: SOL momentum, trading flow and volatility",
+    "native_tables": [
+      [
+        [
+          "Feature",
+          "Construction",
+          "Economic role"
+        ],
+        [
+          "SOL momentum",
+          "EMA3(rSOL)",
+          "Recent SOL price moves"
+        ],
+        [
+          "SOL flow",
+          "EMA5[(buy\u2212sell)/(buy+sell)]",
+          "Buying versus selling pressure"
+        ],
+        [
+          "Relative flow",
+          "SOL flow \u2212 BTC flow",
+          "SOL flow minus BTC flow"
+        ],
+        [
+          "BTC volatility",
+          "Log of smoothed return volatility",
+          "BTC price variability"
+        ]
+      ]
+    ],
+    "speaker_notes": "The SOL-only baseline baseline uses only SOL momentum and SOL flow.\nEMA smoothing reduces minute-level flow noise; its fitted sign can indicate reversal rather than continuation.\nRelative flow subtracts BTC pressure to distinguish SOL from shared buying or selling.\nBTC volatility uses a one-day half-life. In a linear model it shifts the level of the forecast rather than changing every other slope.\nEvery input is standardized and clipped within each training window."
+  },
+  {
+    "role": "feature_dependence",
+    "exemplar": "rl_content_13",
+    "section": "INPUTS / OVERLAP",
+    "image": "feature_correlations",
+    "output_slide_id": "hex_slide_07",
+    "construction": "duplicate exemplar",
+    "object_map": {
+      "rl_content_13": "hex_slide_07",
+      "rl_title_13": "hex_07_el_00",
+      "rl_holdout_summary": "hex_07_el_01",
+      "rl_holdout_note": "hex_07_el_02",
+      "rl_holdout_curves": "hex_07_el_03",
+      "rl_dark_section_12": "hex_07_el_04",
+      "rl_dark_page_12": "hex_07_el_05"
+    },
+    "media_mapping": {
+      "rl_holdout_curves": "replace with feature_correlations"
+    },
+    "visible_text_by_object": {
+      "hex_07_el_00": "The inputs are related, but correlation is below 0.7",
+      "hex_07_el_01": "Largest correlation: 0.648.\nThe gap windows overlap.\nTests removing each input are still pending.",
+      "hex_07_el_02": "Rank correlations, Nov\u2013Dec 2023.\nThis checks overlap between inputs,\nnot their predictive value.",
+      "hex_07_el_04": "INPUTS / OVERLAP",
+      "hex_07_el_05": "07 / 18"
+    },
+    "title": "The inputs are related, but correlation is below 0.7",
+    "native_tables": [],
+    "speaker_notes": "The maximum absolute pairwise Spearman correlation among the selected seven inputs is 0.64787 in the saved pre-evaluation November\u2013December 2023 matrix, below the lecture\u2019s initial 0.7 screen.\nThis is not a full-year stationarity or changing-correlation test.\nThe 15- and 60-minute residual gaps are nested and remain correlated.\nRidge helps the fit but cannot by itself establish stable individual coefficients or prove each input contributes.\nSaved coefficient histories and feature-group comparisons provide some diagnostics; individual tests removing one input at a time for the selected specification have not been run."
+  },
+  {
+    "role": "fit",
+    "exemplar": "rl_content_07",
+    "section": "METHOD / WEEKLY TRAINING",
+    "output_slide_id": "hex_slide_08",
+    "construction": "duplicate exemplar",
+    "object_map": {
+      "rl_content_07": "hex_slide_08",
+      "rl_title_7": "hex_08_el_00",
+      "rl_body_7": "hex_08_el_01",
+      "rl_dark_section_1": "hex_08_el_02",
+      "rl_dark_page_1": "hex_08_el_03"
+    },
+    "media_mapping": {},
+    "visible_text_by_object": {
+      "hex_08_el_00": "Fit on the past; evaluate the following week",
+      "hex_08_el_01": "Model: Ridge regression limits large model weights.\nTraining: use the past 60 days; predict the next week; repeat.\nTiming: leave a five-minute gap between training and evaluation.\nScaling: use training data to set scales and cap extreme values.\nAccuracy: daily rank correlation (IC) measures prediction ordering.\nTrading: measure profit after costs.",
+      "hex_08_el_02": "METHOD / WEEKLY TRAINING",
+      "hex_08_el_03": "08 / 18"
+    },
+    "title": "Fit on the past; evaluate the following week",
+    "native_tables": [],
+    "speaker_notes": "Ridge is fitted with squared error plus regularization; the original forecast research assessed ranking using daily IC.\nEconomic application is judged with gross/net PnL, costs, delay, drawdown, concentration and control comparisons.\nChronological fitting uses 60 days, a five-minute purge and seven-day forecast blocks.\nScalers use training data only and all forecasts preserve the common grid and stale-data masks.\nBlock inference addresses some dependence from overlapping targets but is not research-selection adjusted.\nA separate independent evaluation and exposure-matched passive benchmark remain pending."
+  },
+  {
+    "role": "ablation",
+    "exemplar": "rl_content_14",
+    "section": "RESULTS / FEATURE GROUPS",
+    "highlight": 3,
+    "output_slide_id": "hex_slide_09",
+    "construction": "duplicate exemplar",
+    "object_map": {
+      "rl_content_14": "hex_slide_09",
+      "rl_title_14": "hex_09_el_00",
+      "rl_holdout_metrics": "hex_09_el_01",
+      "rl_holdout_risks": "hex_09_el_02",
+      "rl_holdout_table_note": "hex_09_el_03",
+      "rl_dark_section_16": "hex_09_el_04",
+      "rl_dark_page_16": "hex_09_el_05"
+    },
+    "media_mapping": {},
+    "visible_text_by_object": {
+      "hex_09_el_00": "BTC-related inputs improve prediction ranking",
+      "hex_09_el_02": "SOL-only baseline = SOL momentum and trading flow.\nAll models predict the same BTC-adjusted return on the same data.\nThe comparison tests groups of inputs, not each input separately.",
+      "hex_09_el_03": "IC = daily correlation of prediction and outcome ranks; higher is better. Results use inspected 2024 data.",
+      "hex_09_el_04": "RESULTS / FEATURE GROUPS",
+      "hex_09_el_05": "09 / 18"
+    },
+    "title": "BTC-related inputs improve prediction ranking",
+    "native_tables": [
+      [
+        [
+          "Model",
+          "SOL inputs",
+          "BTC momentum",
+          "Other BTC inputs",
+          "Median IC"
+        ],
+        [
+          "SOL-only baseline",
+          "Yes",
+          "No",
+          "No",
+          "0.0229"
+        ],
+        [
+          "+ BTC momentum",
+          "Yes",
+          "Yes",
+          "No",
+          "0.0342"
+        ],
+        [
+          "Seven features",
+          "Yes",
+          "Yes",
+          "Yes",
+          "0.0522"
+        ]
+      ]
+    ],
+    "speaker_notes": "SOL-only baseline includes SOL momentum and SOL flow.\nAdding BTC momentum raises headline median daily IC from 0.0229 to 0.0342.\nThe remaining group contains the two relative gaps, relative flow and BTC volatility; median IC rises to 0.0522.\nPaired daily IC gains are 0.00889 [0.00651, 0.01150] and 0.01630 [0.01119, 0.02081], using saved confidence intervals using seven-day blocks with 1,000 resamples.\nThose paired gains are different statistics from differences between headline medians."
+  },
+  {
+    "role": "uncertainty",
+    "exemplar": "rl_content_13",
+    "section": "RESULTS / PREDICTION",
+    "image": "paired_evidence",
+    "output_slide_id": "hex_slide_10",
+    "construction": "duplicate exemplar",
+    "object_map": {
+      "rl_content_13": "hex_slide_10",
+      "rl_title_13": "hex_10_el_00",
+      "rl_holdout_summary": "hex_10_el_01",
+      "rl_holdout_note": "hex_10_el_02",
+      "rl_holdout_curves": "hex_10_el_03",
+      "rl_dark_section_12": "hex_10_el_04",
+      "rl_dark_page_12": "hex_10_el_05"
+    },
+    "media_mapping": {
+      "rl_holdout_curves": "replace with paired_evidence"
+    },
+    "visible_text_by_object": {
+      "hex_10_el_00": "Better ranking; little gain in return-size accuracy",
+      "hex_10_el_01": "Daily rank IC: 0.0522\nSOL-only baseline: 0.0229\nPositive IC on 81.3% of days.\nThis is not a trade win rate.",
+      "hex_10_el_02": "Top: gain in prediction ranking.\nBottom: reduction in squared error.\n95% confidence intervals; separate scales.",
+      "hex_10_el_04": "RESULTS / PREDICTION",
+      "hex_10_el_05": "10 / 18"
+    },
+    "title": "Better ranking; little gain in return-size accuracy",
+    "native_tables": [],
+    "speaker_notes": "The paired median daily IC gain is 0.026712 with 95% interval 0.018523 to 0.035978; it is positive on this development sample.\nMean daily MSE reduction is 0.001726 with interval \u22120.000409 to 0.003545; the interval includes zero.\nIC measures ordering; MSE measures prediction magnitude. Lengths across panels should not be compared.\nPositive IC on 81.3% of days means positive within-day rank correlation on those days, not an 81.3% trade win rate or an IC of 81.3%.\nMedian IC weakens from 0.0598 in January\u2013June to 0.0399 in July\u2013December."
+  },
+  {
+    "role": "trade",
+    "exemplar": "rl_content_07",
+    "section": "APPLICATION / UNHEDGED SOL",
+    "output_slide_id": "hex_slide_11",
+    "construction": "duplicate exemplar",
+    "object_map": {
+      "rl_content_07": "hex_slide_11",
+      "rl_title_7": "hex_11_el_00",
+      "rl_body_7": "hex_11_el_01",
+      "rl_dark_section_1": "hex_11_el_02",
+      "rl_dark_page_1": "hex_11_el_03"
+    },
+    "media_mapping": {},
+    "visible_text_by_object": {
+      "hex_11_el_00": "Use the forecast to decide when to buy SOL",
+      "hex_11_el_01": "Score: divide the forecast by its past seven-day standard deviation.\nEntry: buy above 3; increase trade size up to $100,000.\nTiming: check every five minutes; enter a minute later; hold ten minutes.\nCosts: buy at ask, sell at bid; add 0.05% fees on each side.\nPosition: long SOL, no BTC hedge, one trade at a time.",
+      "hex_11_el_02": "APPLICATION / UNHEDGED SOL",
+      "hex_11_el_03": "11 / 18"
+    },
+    "title": "Use the forecast to decide when to buy SOL",
+    "native_tables": [],
+    "speaker_notes": "The score divides the residual forecast by prior seven-day forecast standard deviation, shifted one minute, with at least 1,440 observations.\nIt is not demeaned, so it is not a conventional centered z-score.\nWeight is clip((score\u22123)/1.5,0,1); quantity is $100,000 times weight divided by entry mid.\nEnter on next-minute ask, exit on bid after ten minutes, and pay five basis points per side on actual fill notional.\nInvalid entries are skipped; exits wait for valid SOL quotes; paid same-timestamp close/reopen is allowed.\nA five-minute residual label differs from a delayed ten-minute unhedged SOL payoff. There is no compounding, BTC hedge, margin model, funding or market-impact model."
+  },
+  {
+    "role": "pnl",
+    "exemplar": "rl_content_13",
+    "section": "RESULTS / LONG-ONLY APPLICATION",
+    "image": "net_pnl",
+    "output_slide_id": "hex_slide_12",
+    "construction": "duplicate exemplar",
+    "object_map": {
+      "rl_content_13": "hex_slide_12",
+      "rl_title_13": "hex_12_el_00",
+      "rl_holdout_summary": "hex_12_el_01",
+      "rl_holdout_note": "hex_12_el_02",
+      "rl_holdout_curves": "hex_12_el_03",
+      "rl_dark_section_12": "hex_12_el_04",
+      "rl_dark_page_12": "hex_12_el_05"
+    },
+    "media_mapping": {
+      "rl_holdout_curves": "replace with net_pnl"
+    },
+    "visible_text_by_object": {
+      "hex_12_el_00": "The relative model earns $14.4k after costs",
+      "hex_12_el_01": "233 trades\nNet profit: +$14,407\nJan\u2013Jun: +$6,647\nJul\u2013Dec: +$7,759\nSOL-only baseline: +$10,279",
+      "hex_12_el_02": "Maximum $100,000 per entry.\nCash earns zero in this comparison.\nProfits are not reinvested.",
+      "hex_12_el_04": "RESULTS / LONG-ONLY APPLICATION",
+      "hex_12_el_05": "12 / 18"
+    },
+    "title": "The relative model earns $14.4k after costs",
+    "native_tables": [],
+    "speaker_notes": "The raw-return strategy remains a separate comparison in the next slide, not the focal result.\nSelected relative-model gross PnL is $24,278 and modeled net PnL is $14,407 across 233 trades.\nBoth calendar halves are positive; SOL-only baseline has $10,279 net overall but loses $839 in the second half.\nThe fixed $100,000 cap is entry notional, not a fully specified investment account.\nThe net PnL interval versus cash includes zero."
+  },
+  {
+    "role": "economics",
+    "exemplar": "rl_content_14",
+    "section": "RESULTS / ECONOMICS",
+    "highlight": 1,
+    "output_slide_id": "hex_slide_13",
+    "construction": "duplicate exemplar",
+    "object_map": {
+      "rl_content_14": "hex_slide_13",
+      "rl_title_14": "hex_13_el_00",
+      "rl_holdout_metrics": "hex_13_el_01",
+      "rl_holdout_risks": "hex_13_el_02",
+      "rl_holdout_table_note": "hex_13_el_03",
+      "rl_dark_section_16": "hex_13_el_04",
+      "rl_dark_page_16": "hex_13_el_05"
+    },
+    "media_mapping": {},
+    "visible_text_by_object": {
+      "hex_13_el_00": "Trading costs and losses reduce the headline profit",
+      "hex_13_el_02": "Relative model: $24.3k before costs \u2212 $9.9k costs = $14.4k net.\nAn extra 0.02% cost per buy or sell leaves $10.7k net.\nThe unadjusted-return model predicts a different outcome.",
+      "hex_13_el_03": "USD. Largest decline = daily peak-to-trough PnL loss. Funding, market impact and margin requirements are omitted.",
+      "hex_13_el_04": "RESULTS / ECONOMICS",
+      "hex_13_el_05": "13 / 18"
+    },
+    "title": "Trading costs and losses reduce the headline profit",
+    "native_tables": [
+      [
+        [
+          "Forecast",
+          "Before costs",
+          "Costs",
+          "Net",
+          "Largest decline"
+        ],
+        [
+          "BTC-relative",
+          "$24,278",
+          "$9,872",
+          "$14,407",
+          "$8,147"
+        ],
+        [
+          "SOL-only baseline",
+          "$14,327",
+          "$4,048",
+          "$10,279",
+          "$2,077"
+        ],
+        [
+          "Unadjusted return",
+          "$48,266",
+          "$22,474",
+          "$25,792",
+          "$9,302"
+        ]
+      ]
+    ],
+    "speaker_notes": "All table entries are dollars. Costs include observed spreads and five-basis-point fees each side.\nDrawdown is the largest peak-to-trough drop in daily marked cumulative PnL; it can miss intraday losses.\nThe relative model\u2019s $4,128 advantage over SOL-only baseline is statistically uncertain: mean daily gain $11.28 with interval \u2212$43.65 to $74.35.\nThe raw-return control produces more PnL but has another target and more trading; we are not presenting it as the same forecasting question.\nExtra slippage sensitivity does not model funding, nonlinear impact, margin or liquidation."
+  },
+  {
+    "role": "concentration",
+    "exemplar": "rl_content_13",
+    "section": "LIMITATIONS / LARGE WINNERS",
+    "image": "winner_concentration",
+    "output_slide_id": "hex_slide_14",
+    "construction": "duplicate exemplar",
+    "object_map": {
+      "rl_content_13": "hex_slide_14",
+      "rl_title_13": "hex_14_el_00",
+      "rl_holdout_summary": "hex_14_el_01",
+      "rl_holdout_note": "hex_14_el_02",
+      "rl_holdout_curves": "hex_14_el_03",
+      "rl_dark_section_12": "hex_14_el_04",
+      "rl_dark_page_12": "hex_14_el_05"
+    },
+    "media_mapping": {
+      "rl_holdout_curves": "replace with winner_concentration"
+    },
+    "visible_text_by_object": {
+      "hex_14_el_00": "The main weakness: profit depends on five trades",
+      "hex_14_el_01": "Net profit: +$14,407\nFive biggest winners: +$19,913\nAll other trades: \u2212$5,506\nProfitability remains uncertain.",
+      "hex_14_el_02": "Results depend on a few winners.\nRemoving them is a diagnostic,\nnot a forecast of future profit.",
+      "hex_14_el_04": "LIMITATIONS / LARGE WINNERS",
+      "hex_14_el_05": "14 / 18"
+    },
+    "title": "The main weakness: profit depends on five trades",
+    "native_tables": [],
+    "speaker_notes": "The five best trades contribute more than the entire net profit, leaving a negative aggregate for the other trades.\nThis exposes concentration rather than estimating expected profit after deleting winners.\nMean daily PnL versus cash is $39.36 with interval \u2212$25.05 to $140.25.\nA source-quote and path audit of the largest winners remains outstanding.\nMore trades would help only if the added opportunities have positive after-cost edge; that is tested next."
+  },
+  {
+    "role": "participation",
+    "exemplar": "rl_content_14",
+    "section": "ADDITIONAL TEST / MORE TRADING",
+    "highlight": 1,
+    "output_slide_id": "hex_slide_15",
+    "construction": "duplicate exemplar",
+    "object_map": {
+      "rl_content_14": "hex_slide_15",
+      "rl_title_14": "hex_15_el_00",
+      "rl_holdout_metrics": "hex_15_el_01",
+      "rl_holdout_risks": "hex_15_el_02",
+      "rl_holdout_table_note": "hex_15_el_03",
+      "rl_dark_section_16": "hex_15_el_04",
+      "rl_dark_page_16": "hex_15_el_05"
+    },
+    "media_mapping": {},
+    "visible_text_by_object": {
+      "hex_15_el_00": "More trades added costs, with little extra profit",
+      "hex_15_el_02": "Trading 2\u20136\u00d7 as often barely increased profit before costs.\nAt cutoff 2.5, newly eligible trades lost $9.9k after costs.\nKeep cutoff 3: lower cutoffs increased losses and winner dependence.",
+      "hex_15_el_03": "Cutoff = minimum entry score. Above-3 sizing is unchanged; added trades use one-third of maximum size.",
+      "hex_15_el_04": "ADDITIONAL TEST / MORE TRADING",
+      "hex_15_el_05": "15 / 18"
+    },
+    "title": "More trades added costs, with little extra profit",
+    "native_tables": [
+      [
+        [
+          "Cutoff",
+          "Trades",
+          "Net profit",
+          "Largest decline",
+          "Without top 5"
+        ],
+        [
+          "3.0",
+          "233",
+          "$14,407",
+          "$8,147",
+          "\u2212$5,506"
+        ],
+        [
+          "2.5",
+          "549",
+          "$5,561",
+          "$9,282",
+          "\u2212$14,352"
+        ],
+        [
+          "2.0",
+          "1,302",
+          "\u2212$19,859",
+          "$21,606",
+          "\u2212$39,645"
+        ]
+      ]
+    ],
+    "speaker_notes": "The model is unchanged; this is a trading-policy sensitivity.\nNewly eligible scores below three receive one-third positions while original above-three sizing is preserved.\nEarlier entries can displace later baseline trades; independent schedules capture that effect.\nAt threshold two, 45 displaced baseline trades had earned 4,998 dollars net.\nBoth lower-gate day-by-day differences against threshold three have negative block intervals on this development sample."
+  },
+  {
+    "role": "appendix_coefficients",
+    "exemplar": "rl_content_13",
+    "section": "APPENDIX / MODEL WEIGHTS",
+    "image": "coefficient_stability",
+    "output_slide_id": "hex_slide_17",
+    "construction": "duplicate exemplar",
+    "object_map": {
+      "rl_content_13": "hex_slide_17",
+      "rl_title_13": "hex_17_el_00",
+      "rl_holdout_summary": "hex_17_el_01",
+      "rl_holdout_note": "hex_17_el_02",
+      "rl_holdout_curves": "hex_17_el_03",
+      "rl_dark_section_12": "hex_17_el_04",
+      "rl_dark_page_12": "hex_17_el_05"
+    },
+    "media_mapping": {
+      "rl_holdout_curves": "replace with coefficient_stability"
+    },
+    "visible_text_by_object": {
+      "hex_17_el_00": "Appendix: model weights point to relative reversal",
+      "hex_17_el_01": "BTC momentum: always positive\nBoth gaps: always negative\nSOL momentum/flow: mostly negative\nBTC volatility: less stable",
+      "hex_17_el_02": "53 weekly fits.\nAverage weight \u00b1 standard deviation.\nVariation across fits, not confidence intervals.",
+      "hex_17_el_04": "APPENDIX / MODEL WEIGHTS",
+      "hex_17_el_05": "16 / 18"
+    },
+    "title": "Appendix: model weights point to relative reversal",
+    "native_tables": [],
+    "speaker_notes": "Standardized-feature coefficient means are BTC momentum 0.01519, gap15 \u22120.02208 and gap60 \u22120.01508.\nSOL momentum is \u22120.01729, own flow \u22120.01296 and relative flow \u22120.01127.\nBTC volatility is 0.00468 but has greater relative variation and positive sign in only 73.6 percent of fits.\nCorrelated predictors and Ridge shrinkage limit individual-feature interpretations."
+  },
+  {
+    "role": "appendix_extensions",
+    "exemplar": "rl_content_14",
+    "section": "APPENDIX / FEATURE EXTENSIONS",
+    "highlight": 1,
+    "output_slide_id": "hex_slide_18",
+    "construction": "duplicate exemplar",
+    "object_map": {
+      "rl_content_14": "hex_slide_18",
+      "rl_title_14": "hex_18_el_00",
+      "rl_holdout_metrics": "hex_18_el_01",
+      "rl_holdout_risks": "hex_18_el_02",
+      "rl_holdout_table_note": "hex_18_el_03",
+      "rl_dark_section_16": "hex_18_el_04",
+      "rl_dark_page_16": "hex_18_el_05"
+    },
+    "media_mapping": {},
+    "visible_text_by_object": {
+      "hex_18_el_00": "Appendix: more features did not improve ranking",
+      "hex_18_el_02": "Order-book imbalance adds little ranking improvement.\nCombined inputs: gap15 \u00d7 SOL flow; gap15 \u00d7 BTC volatility.\nSmaller errors do not necessarily mean better prediction ranking.",
+      "hex_18_el_03": "Same target and sample. IC = ranking accuracy; RMSE = typical error size. All models require valid book data.",
+      "hex_18_el_04": "APPENDIX / FEATURE EXTENSIONS",
+      "hex_18_el_05": "17 / 18"
+    },
+    "title": "Appendix: more features did not improve ranking",
+    "native_tables": [
+      [
+        [
+          "Inputs",
+          "Median IC",
+          "RMSE",
+          "IC > 0 days",
+          "Result"
+        ],
+        [
+          "Seven features",
+          "0.05218",
+          "2.129413",
+          "81.32%",
+          "Keep"
+        ],
+        [
+          "+ book imbalance",
+          "0.05126",
+          "2.129417",
+          "81.59%",
+          "No clear gain"
+        ],
+        [
+          "+ combined inputs",
+          "0.04814",
+          "2.129394",
+          "78.57%",
+          "Lower ranking"
+        ]
+      ]
+    ],
+    "speaker_notes": "The book extension uses a raw one-minute-lagged imbalance rather than an unlagged snapshot.\nIts day-by-day IC change versus seven features is effectively zero and its interval spans zero.\nThe interaction model slightly lowers scaled RMSE but lowers median daily IC.\nThese existing development comparisons favor the compact model for ranking; they do not establish that all features are independently necessary."
+  },
+  {
+    "role": "final_result",
+    "exemplar": "hex_slide_12",
+    "output_slide_id": "hex_final_result",
+    "construction": "duplicate existing PnL slide; replace summary and notes",
+    "object_map": {
+      "hex_slide_12": "hex_final_result",
+      "hex_12_el_00": "hex_final_el_00",
+      "hex_12_el_01": "hex_final_el_01",
+      "hex_12_el_02": "hex_final_el_02",
+      "hex_12_el_03": "hex_final_el_03",
+      "hex_12_el_04": "hex_final_el_04",
+      "hex_12_el_05": "hex_final_el_05"
+    },
+    "media_mapping": {
+      "hex_final_el_03": "retain relative-versus-SOL-only baseline cumulative net PnL chart"
+    },
+    "visible_text_by_object": {
+      "hex_final_el_00": "Better forecasts; uncertain trading profit",
+      "hex_final_el_01": "Daily rank IC: 0.0522\nSOL-only baseline: 0.0229\nDaily IC gain: +0.0267\nNet profit: +$14,407\nInspected 2024 data.",
+      "hex_final_el_02": "IC-gain 95% confidence interval:\n[0.0185, 0.0360].\nNo BTC hedge; profit remains uncertain.",
+      "hex_final_el_04": "FINAL RESULT / PREDICTION & PROFIT",
+      "hex_final_el_05": "18 / 18"
+    },
+    "title": "Better forecasts; uncertain trading profit",
+    "section": "FINAL RESULT / PREDICTION & PROFIT",
+    "native_tables": [],
+    "speaker_notes": "The final tangible metric is forecast-information improvement: median daily rank IC 0.0522 versus 0.0229 for SOL-only baseline.\nThe paired median daily IC gain is 0.026712, with a seven-day block 95% interval of 0.018523 to 0.035978.\nThe economic illustration earns $14,406.70 after modeled spreads and fees across 233 long SOL trades; both calendar halves are positive.\nThe chart compares the relative model with SOL-only baseline under the same trading policy. It is not a passive exposure-matched benchmark.\nThis is unhedged SOL exposure; the five best trades contribute more than total net profit, and the PnL interval versus cash includes zero.\nThe 2024 period was repeatedly inspected. Independent evaluation, same-sample best-single-feature and exposure-matched passive comparisons remain outstanding."
+  }
+]

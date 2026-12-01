@@ -1,0 +1,14 @@
+# separate development experiment; the frozen cross-coin spec remains unchanged
+name: sol_exit_optimization_v1
+base_spec: frozen_raw_long_v1
+symbol: SOLUSDT
+candidate_holding_minutes: [3, 5, 10, 15]
+selection:
+  validation_days: 60
+  test_days: 7
+  minimum_completed_validation_trades: 30
+  criterion: highest positive net dollar PnL
+  cash_eligible: true
+  cash_wins_ties: true
+additional_slippage_bps_per_transaction: [0.0, 0.5, 1.0, 2.0]
+reference_run: checkpoint18_20261123T233535Z_1a13d804

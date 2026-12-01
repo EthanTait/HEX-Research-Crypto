@@ -1,0 +1,32 @@
+name: sol_relative_btc_participation_v1
+status: prepared_for_Hank_to_run
+symbol: SOLUSDT
+source_directory: output/checkpoint31/checkpoint31_20261130T205843Z_afe6cfc2
+data_start: '2023-11-01'
+start: '2024-01-01'
+end: '2024-12-31'
+models: [relative_seven, relative_own_history]
+entry_thresholds: [3.0, 2.5, 2.0]
+baseline_threshold: 3.0
+ramp_width: 1.5
+new_band_weight: 0.3333333333333333
+sizing_rule: original_clip_score_minus_3_over_1point5_above_3_fixed_one_third_for_threshold_le_score_lt_3_zero_otherwise
+score_equal_to_3: retain_original_zero_weight
+forecast_horizon_minutes: 5
+model_refit_in_this_experiment: false
+side: long_only
+btc_hedge: false
+capital_usd: 100000.0
+budget_basis: SOL_entry_notional
+entry_delay_minutes: 1
+hold_minutes: 10
+decision_interval_minutes: 5
+taker_fee_bps: 5.0
+extra_slippage_bps_per_transaction: [0.0, 0.5, 1.0, 2.0]
+bootstrap_seed: 42
+bootstrap_samples: 2000
+block_days: 7
+funding_modeled: false
+market_impact_modeled: false
+compounding: false
+protected_data_access_authorized: false

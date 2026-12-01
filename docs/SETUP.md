@@ -1,5 +1,7 @@
 # Environment setup
 
+> **Active requirements (2026-11-30):** q/PyKX and Python support Checkpoint31, the selected five-minute BTC-relative SOL study and secondary unhedged long-only application. Java/replay is deferred and optional. Pinned saved forecasts/results are also required for exact Checkpoint31 reproduction; a fresh clone may not include local `output/` artifacts. See [the architecture](ARCHITECTURE.md) and [current plan](PREDICTION_PLAN.md).
+
 Target: the same setup on both machines, so code written by one of us runs unchanged for the other.
 
 ## 1. WSL2 (Windows only)
@@ -21,7 +23,7 @@ git clone https://github.com/EthanTait/HEX-Research-Crypto.git
 
 - Sign up at the KX Developer Center (developer.kx.com). The welcome email contains a base64 `kc.lic` licence key.
 - Run the online installer from the Developer Center page. It installs to `~/.kx` and puts `q` on your PATH.
-- Terms at the time of writing: free, no expiry, commercial and offline use allowed; limits of about 16 GB RAM per process, 4 secondary threads and 8 IPC connections. Check the current terms on the KX site.
+- Licensing and resource limits depend on the installed edition; consult the current [KX Developer Center](https://developer.kx.com/) terms. Historical setup notes are not a license specification.
 - Each of us uses **our own** licence. Licences never go in the repo.
 
 Check the install:
@@ -44,7 +46,7 @@ pip install pykx nbstripout
 
 PyKX runs q embedded when it can find a licence. Point `QLIC` at the folder holding `kc.lic` (e.g. `export QLIC=~/.kx` in `~/.bashrc`). Once the package list settles, freeze it into `environment.yml` and commit that.
 
-## 4. Java
+## 4. Java (optional historical layer)
 
 ```bash
 sudo apt update && sudo apt install -y openjdk-21-jdk maven
@@ -59,7 +61,7 @@ Open the repo from WSL (`code .` inside `~/code/HEX-Research-Crypto`), then inst
 - **WSL** (Microsoft)
 - **kdb** (KX): connect to a running q process and run `.q` files or selections
 - **Python** + **Jupyter** (Microsoft)
-- **Extension Pack for Java** (Microsoft)
+- **Extension Pack for Java** (Microsoft), only for the deferred Java layer
 
 ## 6. Course data
 
@@ -75,7 +77,7 @@ Then write `config/local.yaml` (gitignored) with `paths.raw_fordham: data/raw/fo
 ## 7. Claude Code (VS Code extension)
 
 - Install the Claude Code extension and open the repo folder. `CLAUDE.md` loads automatically, together with the subagents in `.claude/agents/` and the skills in `.claude/skills/`.
-- Start a session with `/m1-step` to pick up the next step of the Milestone 1 plan, or `/iterate` once the improvement loop is running.
+- Read `CLAUDE.md` and the current presentation plan first. `/m1-step` and `/iterate` belong to historical research workflows; do not resume parameter searches or run research without a new request.
 - Personal permission tweaks go in `.claude/settings.local.json` (gitignored).
 
 ## 8. Git identity (inside WSL)
@@ -98,7 +100,7 @@ Four WSL hangs in two days (the VM stops answering, `wsl --shutdown` itself hang
 
 - [ ] `q` starts and prints no licence error
 - [ ] `python -c "import pykx as kx; print(kx.q('til 3'))"` works
-- [ ] `java -version` shows 21, `mvn -version` works
-- [ ] repo cloned under `~/code`, not `/mnt/c`
+- [ ] Optional only: Java/Maven checks if working on the deferred layer
+- [ ] On WSL, repo/data use Linux storage rather than `/mnt/c`; macOS uses local project paths
 - [ ] `config/local.yaml` points at the course archive
 - [ ] Claude Code opens the repo and lists the project agents (`/agents`)

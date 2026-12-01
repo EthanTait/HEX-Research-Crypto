@@ -1,32 +1,21 @@
-# q/ (data layer)
+# q data layer
 
-**Written by Ethan.** Claude can propose and review q here, but doesn't write it unless asked. The contract Python relies on is in [`../docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md).
+Updated November 30, 2026. The historical minute HDB supplies Python's five-minute BTC-relative SOL research and secondary unhedged SOL accounting. q is the data/query layer; no live signal service or Java replay integration is required. Current method: [THESIS.md](../docs/THESIS.md); interfaces: [ARCHITECTURE.md](../docs/ARCHITECTURE.md).
 
-```
-q/
-├── schema/    # table definitions: l1bar, tradebar, bookbar (1-min, now); trade, quote (ticks, later)
-├── load/      # raw .csv.gz -> partitioned HDB
-├── lib/       # query functions research calls: bars, coverage, ... (grid, markout, flow for ticks)
-└── init.q     # loads schema + lib, mounts data/hdb; entry point for PyKX and the IDE
-```
+Ethan owns q. Propose/review changes here; do not modify q implementation without an explicit request.
 
-## Milestone 1 slots
+| Location | Role |
+|---|---|
+| `schema/bars.q` | Course-column definitions for `l1bar`, `tradebar`, `bookbar` |
+| `load/bars.q` | Raw compressed archive ingestion into partitioned HDB |
+| `lib/bars.q` | `bars[tbl; syms; d0; d1; cols]`, `coverage[tbl; d0; d1]` |
+| `lib/cfg.q` | Existing path configuration reader |
+| `init.q` | HDB/query initialization for q and PyKX |
 
-- [x] `schema/bars.q`: the three 1-min tables, course column names kept (2026-11-06)
-- [x] `load/bars.q`: course archive -> `data/hdb/` (run from the repo root: `q q/load/bars.q`, then `loadAll[`l1bar;2023.01.01;2025.11.30]` and the same for `tradebar`, `bookbar`; about 7.5 min, 6.8 GB)
-- [x] `lib/bars.q`: `bars[tbl; syms; d0; d1; cols]`, `coverage[tbl; d0; d1]`
-- [x] `init.q`: `q q/init.q` from the repo root mounts the hdb (and moves the process into `data/hdb`, so use absolute paths after it)
-- `lib/cfg.q` reads `config/local.yaml` (flat `key: value` lines under `paths:`), so no path is hardcoded
+Historical ingestion and query coverage were recorded as passing on November 6, 2026. This documentation update does not rerun ingestion or audit the HDB. Initialize from the repo root; mounting the HDB can move the process working directory, so subsequent research paths should be absolute.
 
-Acceptance (passes 2026-11-06): the q `coverage[]` table equals `output/coverage/by_year.csv` from `python/scripts/coverage.py` on every (sym, year) cell for all three tables.
+Preserve source-file partition dates, query on `ts_end`, and maintain a common minute grid. Python masks stale/post-stale returns and shifts book features one minute. See [DATA.md](../docs/DATA.md). Checkpoint31 loads saved forecasts and queries permitted development quotes; it does not need another raw-file research backend.
 
-## Tick slot (Hank's capture, later)
+Paths come from gitignored `config/local.yaml`. Never write into raw source data or commit market data/licenses. Loading a historical archive is distinct from authorization to inspect protected performance. The 2025 research guard and reserved ticks remain in force.
 
-- [ ] `schema/tick.q`: `trade`, `quote` adjusted to the capture's actual fields
-- [ ] `load/tick.q`
-
-## Rules
-
-- Research code calls functions in `lib/`, not ad-hoc queries against raw tables.
-- Paths come from `config/`, never hardcoded.
-- Never write into `data/raw/`.
+Tick schema/loading/aggregation remain deferred. The [tick plan](../reports/tick-study/README.md) requires venue/schema compatibility and access controls before any future evaluation; no tick or q work is needed to present the selected candidate.

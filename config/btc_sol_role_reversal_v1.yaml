@@ -1,0 +1,42 @@
+name: btc_sol_role_reversal_v1
+status: prepared_for_Hank_to_run
+data_start: '2023-11-01'
+start: '2024-01-01'
+end: '2024-12-31'
+pairs:
+  forward_SOL_target: {target: SOLUSDT, leader: BTCUSDT}
+  reverse_BTC_target: {target: BTCUSDT, leader: SOLUSDT}
+features: [leader_ema3_15, gap15, gap60, own_ema3, tib, tib_diff, leader_vol]
+model_groups: [own_history, own_plus_leader, seven]
+target: {horizon_bars: 5, volatility_halflife_minutes: 1440, volatility_min_periods: 360}
+beta_window_days: 7
+eligibility: {lagged_target_book_required: true, book_lag_minutes: 1, book_is_model_input: false}
+walk_forward: {window_days: 60, test_days: 7, purge_bars: 5}
+model: {alpha_per_row: 1.0, target_clip: 5.0, feature_clip: 5.0}
+capital_usd: 100000.0
+budget_basis: independent_target_asset_notional
+side: long_only
+entry_threshold: 3.0
+ramp_width: 1.5
+decision_interval_minutes: 5
+entry_delay_minutes: 1
+hold_minutes: 10
+forecast_scale_days: 7
+minimum_scale_observations: 1440
+taker_fee_bps: 5.0
+trade_hedge: none_directional_diagnostic_only
+core_project_hedge_requirement_unchanged: true
+bootstrap_seed: 42
+bootstrap_samples: 2000
+block_days: 7
+minimum_regime_days: 10
+extra_slippage_bps_per_transaction: [0.0, 1.0, 2.0]
+funding_modeled: false
+market_impact_modeled: false
+compounding: false
+protected_data_access_authorized: false
+frozen_manifest: reports/frozen/sol_long_10m_v1_manifest.json
+archive_directory: output/frozen/sol_long_10m_v1
+raw_forecast_snapshot: output/checkpoint15/checkpoint15_20261123T231613Z_dc827fb9/raw_sol_y5_full_predictions.pkl
+result_snapshot_directory: output/checkpoint22/checkpoint22_20261124T000313Z_444d42a1
+regime_source: output/checkpoint27/checkpoint27_20261130T193600Z_8c295822/daily_regimes.csv

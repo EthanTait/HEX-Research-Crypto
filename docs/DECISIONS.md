@@ -4,6 +4,128 @@ Newest entries at the top. One entry per decision: what was decided, why, and wh
 
 ---
 
+### 2026-11-30: Edit the report as a concise research document
+
+- **Requested by Hank:** remove checkpoint references from the report, use terse informative research prose, and provide adequate feature explanation/exploration.
+- **Content:** define each input's economic role, units, ranges and availability; distinguish EMA spans from half-lives; discuss tail behavior and training-only scaling. Add saved pre-evaluation feature correlations, first-fit scale examples, weekly coefficient summaries/sign stability and matched feature-group results. Label coefficient standard deviations as variation rather than confidence intervals; group comparisons do not identify each feature's contribution.
+- **Provenance and preservation:** exact checkpoint/run identities remain in the repository report guide and registry, outside the paper narrative. Figures use existing saved aggregate summaries. No fitting, backtest, new statistical test, protected-data access or change to research outputs/configs/notebooks/registry; rebuild and visually inspect the report PDF only.
+
+### 2026-11-30: Revise and rebuild the report for Checkpoint31
+
+- **Requested by Hank:** update the report with the selected model and correct results. Revise `reports/milestones/milestone-1/checkpoint1-writeup/main.tex` and rebuild `main.pdf`.
+- **Content:** replace the earlier pooled three-follower headline with SOL-only Checkpoint31; exact five-minute relative label, seven features, training/sample, matched own-history/zero forecast evidence, unhedged long-only application, raw controls, costs, uncertainty and concentration. Include the rejected Checkpoint32 participation comparison. Retain the original descriptive survey as a clearly historical appendix.
+- **Preservation:** use existing saved tables and figure only; no new fitting/backtest/diagnostic or protected-data access. Preserve original `checkpoint1-writeup.pdf`, milestone Markdown/HTML, frozen files, code, configs, notebooks and registry. Report build and visual checks do not count as research execution.
+
+### 2026-11-30: Consolidate documentation around selected Checkpoint31
+
+- **Requested by Hank:** update repository READMEs and supporting documentation after selecting Checkpoint31. Replace contradictory active next-minute/raw-return and mandatory-hedge scope sections with the five-minute relative target and unhedged long-only SOL application.
+- **Documentation:** align thesis, evaluation, architecture, work plan, data/setup scope, directory guides and reporting guidance; add a source-linked selected-result summary. Mark original plans and milestone material as historical rather than presenting them as current instructions. Populate Hank's former proposal placeholder with a summary explicitly attributed to the proposal supplied in conversation, not a recovered submission.
+- **Preservation:** no change to source code, notebooks, YAML settings, saved outputs, registry lines, frozen report/specification/manifests or course instructions; no PDF/HTML/slide rebuild. Historical decisions below remain as written. This is documentation work only, without research execution or protected-data access, commit or push.
+
+### 2026-11-30: Select Checkpoint31 for the presentation; retain gate3
+
+- **Decided by Hank:** keep Checkpoint31 as the presentation candidate after reviewing Checkpoint32. Retain the existing five-minute BTC-relative SOL target, seven-feature Ridge forecasts, long SOL only without a BTC position, threshold3/ramp1.5, five-minute decisions, one-minute delay, ten-minute hold and $100k SOL entry-notional cap. Stop the lower-threshold extension; no new feature or parameter search requested.
+- **Evidence:** Checkpoint31 run `checkpoint31_20261130T205843Z_afe6cfc2`, arm `relative_seven`: 233 trades, $14,406.70 net under modeled costs, median daily residual IC 0.052184, $6,647.37/$7,759.33 half-year net, $8,146.90 daily marked drawdown. Keep the own-history, raw-return and cash comparisons.
+- **Rejected extension:** Checkpoint32 run `checkpoint32_20261130T210709Z_f7588d67`; gate2.5/gate2 net $5,561.08/−$19,858.86 with weaker concentration and downside. Preserve these results as development evidence supporting selectivity.
+- **Interpretation:** selected on repeatedly inspected 2024 development, not independently validated. BTC-relative prediction does not hedge the SOL position. Five best trades contribute $19,912.78; net excluding them is −$5,506.08. Funding/impact remain omitted; the five-minute forecast/ten-minute hold mismatch remains disclosed.
+- **Action:** update presentation-candidate documentation only. Preserve notebook/config definitions, all saved results and registry entries. No research execution, protected-data access, formal checksum freeze, commit or push is implied.
+
+### 2026-11-30: Prepare broader participation in relative-target long SOL
+
+- **Requested by Hank:** compare entry thresholds 3.0, 2.5 and 2.0 to test whether broader participation reduces dependence on a few winners. Keep the five-minute relative target, ten-minute hold and other rules fixed. Hank runs research.
+- **Implementation:** Checkpoint32 and `config/sol_relative_btc_participation_v1.yaml`, using saved Checkpoint31 scores. Seven-feature and own-history arms at each threshold plus cash; no fitting or raw-target search.
+- **Sizing detail:** preserve `clip((score-3)/1.5,0,1)` for scores >=3, including zero at exactly3. Newly eligible threshold <= score <3 receives a fixed one-third weight. This is an explicit discontinuity, not a smooth extension: positive monotone sizing below3 cannot preserve the original zero at3. One-third is a fixed implementation choice, not an optimized result. Shared new-band scores have identical proposed sizes across thresholds.
+- **Evaluation:** threshold3 reproduces both Checkpoint31 schedules exactly. Independently rebuild nonoverlapping schedules; report lower-score net edge, displaced baseline trades, newly scheduled high-score trades and reconciled policy differences. Include exposure, turnover, costs, both calendar halves, daily downside, top-five concentration, paired uncertainty, factor exposure and slippage.
+- **Status:** prepared and statically validated only. No notebook cells, tests, diagnostics, fitting or backtests executed; no registry writes, protected-data access, freeze, commit or changes to Checkpoint31 results.
+
+### 2026-11-30: Prepare long-only SOL with the existing five-minute BTC-relative target
+
+- **Requested by Hank:** finish with BTC-relative prediction and a long-only SOL application. This supersedes the mandatory traded BTC hedge for the next experiment. Hank selected the existing five-minute residual target rather than next-minute or delayed ten-minute payoff labels.
+- **Implementation:** `python/notebooks/Checkpoint31.ipynb`, `config/sol_relative_btc_long_only_v1.yaml`. Reuse Checkpoint15 saved residual forecasts and labels; no refitting. Target sums five future one-minute log residuals, using each minute's lagged seven-day beta, scaled by decision-time residual volatility. Preserve the existing no-intercept-subtraction definition.
+- **Fixed strategy:** long SOL only; $100k SOL entry-notional cap, gate 3, ramp 1.5, five-minute decisions, one-minute delay, ten-minute hold, SOL ask/bid fills and 5 bps per side. Preserve the five-minute forecast/ten-minute hold mismatch; no threshold search or automatic freeze. BTC quotes do not gate unhedged fills.
+- **Controls/reporting:** own-history relative model, raw-return seven-feature and own-history controls, and cash; exact score parity and frozen raw-control reproduction. Daily relative-target IC/loss and paired block uncertainty; secondary unhedged PnL, halves, concentration, downside, factor exposures and slippage. Relative labels do not hedge market exposure.
+- **Status:** prepared and checked statically only. No cells, models, backtests, research diagnostics or tests run; no registry writes, protected data, or changes to frozen files.
+
+### 2026-11-30: Prepare a target aligned with the actual delayed fixed-beta trade
+
+- **Requested by Hank:** predict the ten-minute SOL-minus-BTC payoff beginning after the existing one-minute entry delay, with decision-time beta frozen throughout the trade. Hank executes research; this instruction authorizes preparation, not execution.
+- **Implementation:** Checkpoint30, `config/sol_btc_aligned_payoff_v1.yaml` and `python/notset/features/trade_target.py`. For decision t, entry e=t+1, actual exit x is the first jointly valid SOL/BTC quote at or after e+10, before year-end. Unscaled per-SOL-notional target is `[SOL(x)/SOL(e)-1] - beta(t)*[BTC(x)/BTC(e)-1]`. Use simple returns to reproduce fixed-quantity ticket gross PnL, rather than a future sum of rolling-beta log residuals. Scale by the existing sigma_e(t), and retain +/-5 training clipping; save clipping frequency and unclipped evaluation errors. Combined-gross payoff divides by `1+abs(beta(t))`.
+- **Leakage controls:** raise the static purge from five to eleven minutes and additionally require actual label completion strictly before each refit; stale exits can extend beyond eleven minutes. Missing future entry/exit quotes affect label availability only, not forecast eligibility or a decision-time filter.
+- **Controls:** fit the old five-minute target and new payoff on identical training rows/purge/scalers, with own-history and unchanged seven-feature inputs. Saved legacy five-minute forecasts isolate historical sampling/purge effects and must reproduce all eighteen Checkpoint28 trade references. Preserve all existing gates, directions, sizing, fixed-beta hedge and execution costs. Costs remain in evaluation, not the gross forecast label. No new feature, cost gate, hold or hedge-fraction search.
+- **Status:** prepared and statically checked only. Included standalone target-accounting tests are left for Hank to run. No model fitting, backtest, notebook cell, research diagnostic or test executed; no registry writes, protected-data access or new frozen strategy.
+
+### 2026-11-30: Prepare reciprocal BTC/SOL raw-return model experiment
+
+- **Requested by Hank:** use the same model but switch BTC and SOL roles, following discussion of whether the original raw-SOL method generalizes. Prepare code only; Hank runs it.
+- **Implementation:** Checkpoint29 and `config/btc_sol_role_reversal_v1.yaml`; new generic helper `python/notset/features/raw_pair.py` rebuilds leader momentum/volatility, target-minus-leader flow, target EMA and target-relative gap features. Estimate the reversed BTC-on-SOL beta directly, shifted one minute; do not use reciprocal forward beta or BTC as its own leader.
+- **Fixed comparison:** reproduce the original raw-SOL setup with BTC leader, then predict raw BTC with SOL leader. Own-history, own-plus-leader momentum and seven-feature Ridge groups use matched eligibility within each direction. Original training-only transforms, 60-day/weekly/five-minute-purged Ridge procedure, target volatility scale, threshold 3/ramp 1.5, five-minute checks, one-minute delay, ten-minute long-only holds, $100k target notional and observed touch plus 5 bps costs remain fixed. Require forward SOL forecast and existing trading-reference reproduction.
+- **Interpretation:** this is an explicitly unhedged standalone target-asset diagnostic mirroring the original raw-SOL application, not a change to the project's mandatory hedged-strategy requirement or a partial-hedge experiment. Include cash, own-history and average-exposure-matched target holding, both halves, fixed joint regimes, costs, uncertainty and concentration. No target/gate/hedge selection or combined portfolio claim.
+- **Status:** source prepared and statically checked only. No cells, fitting, backtests or research diagnostics executed. No protected-data access, source artifact overwrite, registry writes or new freeze.
+
+### 2026-11-30: Prepare stronger entry gates; Hank executes research
+
+- **Requested by Hank:** prepare the next experiment using fixed absolute forecast-score gates 3, 4 and 5, retaining the mandatory BTC hedge. Hank explicitly reminded the assistant to let him run research code; preparing an experiment does not authorize execution.
+- **Implementation:** Checkpoint28 and `config/sol_btc_selectivity_v1.yaml`. Saved BTC-relative seven-feature and own-history forecasts; existing long-only, short-only and two-sided policies. Change only the eligibility gate. Accepted weights retain the original threshold-3/ramp-1.5 sizing, so a score of 4 keeps its original two-thirds size at gate 4; do not shift the ramp to the new gate.
+- **Fixed:** lagged seven-day beta, $100k combined SOL/BTC entry-gross cap, five-minute decision grid, one-minute entry delay, ten-minute hold, observed touch spreads and 5 bps per transaction on both legs. Independently rebuild schedules, require all six gate-3 Checkpoint26 references to reproduce, and verify identical quantities for accepted decisions shared across gates.
+- **Evaluation:** all 18 model/policy/gate arms plus cash; gross edge per transaction dollar, cost hurdle, net PnL, trade count/exposure, actual direction attribution, halves, top-winner sensitivity, paired calendar-day intervals, fixed regime breakdowns and extra-cost stress. Regime labels are reused from Checkpoint27 without filtering trades. No new regime or asymmetric threshold selection.
+- **Status:** source prepared and statically checked only. No notebook, forecast, model, backtest or research diagnostic executed; no experiment records added. Existing source artifacts, protected data and frozen strategy remain unchanged. Every outcome will be saved when Hank runs the final notebook cell; no winner is promoted automatically.
+
+### 2026-11-30: Diagnose training and testing by causal SOL/BTC market regimes
+
+- **Approved by Hank:** implement the preceding regime plan. At each UTC midnight, independently classify SOL and BTC using the sign of the prior 30-calendar-day endpoint mid-price return. Keep flat and invalid-endpoint/unknown labels. Both-up/both-down/divergent trends are descriptive labels, not definitive secular bull/bear-market classifications.
+- **Implementation:** Checkpoint27 and `config/sol_btc_regime_audit_v1.yaml`. Reuse saved BTC-relative own-history, own-plus-BTC and seven-feature forecasts from Checkpoint15 and the unchanged BTC-hedged Checkpoint26 ledgers. Read October 2023 history to label earliest training rows. Reconstruct exact historical feature/book eligibility, target masks, 60-day windows and five-minute purges; require saved train/test row-count parity without fitting.
+- **Evaluation:** training-row/day composition, training-dominant-to-test trend transitions, matched forecast IC/errors and paired cross-asset increments, daily-marked and entry-regime trading PnL. Bootstrap complete chronological daily observations and regime labels jointly, then condition; minimum ten observations for an interval. Retain missing/sparse/negative groups and sample sizes.
+- **Scope:** diagnostic only. No new feature, trade gate, training reweighting, model fit, protected-data access or frozen winner. The affirmative instruction authorizes this existing-2024 regime diagnostic; historical strategies and frozen records remain intact.
+
+### 2026-11-30: Test both directions of BTC-relative SOL trading
+
+- **Explicitly requested by Hank:** try long and short SOL with the offsetting BTC hedge, to evaluate whether both directions can cover costs.
+- **Implementation:** Checkpoint26 and `config/sol_btc_two_sided_v1.yaml`. Saved five-minute BTC-relative seven-feature and own-history forecasts; long-only, short-only and two-sided policies. Preserve absolute threshold 3, ramp 1.5, five-minute decisions, one-minute delay, ten-minute hold, combined $100k gross cap, saved lagged seven-day beta and both-leg touch/5 bps fees.
+- **Evaluation:** independently rebuild all schedules; reproduce Checkpoint25's long-only references exactly. Attribute the actual combined policy by direction; retain each standalone policy, cash, own-history controls, half-year results, concentration, daily downside, paired intervals and fixed extra-cost stresses. No forecasting refit or strategy selection. Hank's instruction to try this comparison authorizes this 2024 development run; no protected-data access.
+- **Preservation:** historical records and frozen artifacts remain unchanged. No positive result is automatically frozen or treated as independent confirmation.
+
+### 2026-11-30: Restore mandatory BTC hedging
+
+- **Explicitly required by Hank:** BTC hedging is central to the project. A model using BTC predictors is insufficient; strategy positions must include the offsetting BTC leg.
+- **Current implementation:** Checkpoint25 and `config/sol_btc_hedged_v1.yaml`; compare saved raw and BTC-relative seven-feature forecasts with own-history controls, no new fitting. Historical lagged seven-day beta is frozen per ticket; ten-minute hold and existing entry policy remain fixed. $100k is combined absolute SOL/BTC entry notional, not $100k SOL plus an extra hedge.
+- **Costs and attribution:** observed touch and 5 bps per side on each leg, joint entry/exit quote validity, paired SOL-only leg controls and cash. Preserve the old unhedged frozen result, specifications and append-only registry; do not present $25.8k as hedged performance.
+- **Direction:** overrides the unhedged strategy branch and earlier one-minute forecast-only scope where they conflict. Active plan: `docs/HEDGED_SOL_PLAN.md`. This is an implementation comparison, not selection of a new winning strategy or permission to inspect protected data. Hank runs the new notebook; no model/backtest executed during preparation.
+
+### 2026-11-24: Freeze SOL long-only ten-minute development candidate and results
+
+- **Requested by Hank:** freeze the profitable full-year 2024 result from Checkpoint22.
+- **Frozen:** `config/frozen_sol_long_10m_v1.yaml`; seven-feature raw five-minute SOL Ridge forecast, original refit/preprocessing and matched eligibility, long-only threshold 3/ramp 1.5, five-minute decision grid, one-minute entry delay, **fixed ten-minute hold**, $100k reference sizing and observed touch plus 5 bps per transaction. The adaptive selector is not the chosen strategy. Preserve the earlier cross-coin frozen specification.
+- **Recorded result:** `checkpoint22_20261124T000313Z_444d42a1`, arm `sol_seven_hold10`: 628 trades, $48,266.10 gross, $25,791.78 net; $12,890.94 and $12,900.84 net in the two calendar halves. Five largest winners contribute $24,780.20. These are previously inspected development results, not independent validation or compounded returns.
+- **Evidence:** `reports/frozen/sol_long_10m_v1.md` and checksum manifest; copied original reports, all comparators/ledgers, full forecasts, notebooks/configs and Python sources to `output/frozen/sol_long_10m_v1/`. Existing outputs and registry records are untouched. No model/backtest execution or holdout access.
+- **Change policy:** future changes require a new version/experiment; do not overwrite this freeze. Audit large winners and predeclare evaluation before opening new performance data. The 2025 archive and reserved tick capture remain protected.
+
+
+### 2026-11-23: next-minute prediction and lead-lag replace execution deliverable
+- **Decided (Hank):** use the existing signals and q/Python research infrastructure to predict the next minute's price change and test whether cross-asset lead-lag information improves the forecast. Do not simulate execution strategies for the current deliverable on the minute-only archive.
+- **Forecast specification:** use next-minute log mid-return as the primary price-prediction target, with implied prices for presentation and one-minute BTC-relative returns as supporting analysis. Compare matched own-history controls with additions of BTC and ETH features; existing three-versus-seven-feature comparisons alone do not isolate cross-asset information.
+- **Evaluation:** forecast IC, RMSE/MAE and paired incremental IC/loss evidence, with daily uncertainty, per-follower results, lag diagnostics and placebos. Execution-cost improvement, TWAP, desk PnL, fills and Java replay are outside the current deliverable.
+- **Supersedes:** November 17 execution plan and the earlier five-minute target/economic judging metrics for future deliverables. Preserve historical decisions, experiment records and submitted reports as originally defined; this is not a retroactive change to their results or registration.
+- **Data roles:** retain 2023 survey, 2024 development, protected 2025 holdout and all collected ticks reserved as a later forward forecast check after minute aggregation. No holdout access is authorized by this scope change.
+- **Status:** documentation only; target/config, matched baselines and forecast-only notebook/script migration remain to be implemented. See `docs/PREDICTION_PLAN.md`, `docs/THESIS.md` and `docs/EVALUATION.md`.
+
+---
+
+### 2026-11-17: build execution-versus-TWAP research on Ethan's infrastructure
+- **Decided (Hank):** continue using Ethan's q/Python infrastructure and build on it. Integrate the paired parent-order execution experiment from Checkpoint 1 into the shared framework. Compare the simple three-feature forecast, seven-feature forecast and a simple gap baseline under identical execution conditions, with TWAP as the execution baseline.
+- **Purpose:** establish whether richer forecasts improve execution after costs and delays. Keep the market-making simulation as a secondary extension; preserve the historical Milestone 1 results and decisions as the record of that work.
+- **Status:** planning only; common target/horizon, fitting protocol, execution specification and final model selection remain open. Use historical minute development data; all collected ticks remain the final forward holdout and the 2025 holdout stays protected.
+- **Review:** `docs/EXECUTION_PLAN.md`; no new comparison has been implemented or run.
+
+---
+
+### 2026-11-17: historical minute data for development; entire tick capture reserved as holdout
+- **Decided (Hank):** develop the strategy using the existing historical 1-minute data and reserve all collected tick data (currently reported as approximately 32 GB compressed over five weeks) for the final forward holdout. Do not split the capture into development and test subsets.
+- **Evaluation:** freeze the model/refit policy, features, horizons, trading rules, execution assumptions and metrics before inspecting tick-based performance. Aggregate ticks to matching minute bars to test forecast transfer, and use quotes/trades for the predeclared execution assessment. Operational data-quality checks are permitted without signal or performance exploration.
+- **Supersedes:** the exploratory event-time pathway in the 2026-11-09 tick-study decision. Developing tick-level features or selecting second-level horizons on this capture would consume the holdout; that work is deferred to separate development data. The existing 2025 holdout remains protected.
+- **Plan:** `reports/tick-study/README.md`. Tick-specific configuration, access enforcement and replay are still implementation tasks. Report the holdout result regardless of sign.
+
+---
+
 ### 2026-11-09: tick data is a separate study, decided after Milestone 1; extra deliverable only if it holds
 - **Decided (Ethan):** wait until Hank describes the capture, then run it as a **separate pathway** (`reports/tick-study/README.md`): (1) a forward test of the frozen 1-minute model on ticks aggregated to 1-minute bars, opened once like the 2025 holdout; (2) an event-time version, quote by quote, since that is how the desk we pitched to would run it. It must not interfere with the 1-minute thesis; if it does not hold, the 1-minute result stands.
 - **Ruled out for now:** adding the capture as a second pre-registered holdout today (venue, symbols and format are not known yet); folding tick features into the current loop.
@@ -176,9 +298,56 @@ Newest entries at the top. One entry per decision: what was decided, why, and wh
 
 ---
 
-## Open questions
+## Historical open questions
+
+These belong to earlier plans. Current implementation tasks are in [PREDICTION_PLAN.md](PREDICTION_PLAN.md).
 
 - [ ] What Hank's tick capture contains: venues, symbols, tables, date range, format
 - [ ] Milestone 1 decisions D1-D11 (`reports/milestones/milestone-1/PLAN.md`)
 - [ ] Common event grid for tick data: fixed interval (100ms / 250ms / 1s) vs refresh-time
 - [ ] Maven vs Gradle for `java/`
+
+### 2026-11-23: Freeze raw-return long-only specification for cross-coin development checks
+
+- **Requested by Hank:** freeze the current SOL specification and apply it unchanged to XRP, DOGE and ETH.
+- **Frozen artifact:** `config/frozen_raw_long_v1.yaml`; implementation in `python/notebooks/Checkpoint20.ipynb`. Changes require a newly named specification and experiment.
+- **Fixed:** per-coin raw five-minute scaled-return Ridge, original seven BTC/follower features, 60-day/weekly/five-minute-purged fitting, original clipping/penalty; long-only score threshold 3, ramp 1.5, five-minute decisions and holds, one-minute delayed entry, observed touch spreads and 5 bps per transaction.
+- **Controls:** own-history model and cash per coin; SOL forecast and PnL parity against prior runs. Preserve the original matched book-valid eligibility mask without adding it as an input. ETH is a follower only in the new helper/study; historical follower/leader meanings remain unchanged.
+- **Interpretation:** each coin is an independent $100k-reference experiment, not a combined portfolio. July–December 2024 remains development data; keep every result, including failures, and do not tune by coin. No project code is executed by the assistant without Hank's explicit request.
+
+### 2026-11-23: Separate SOL exit-timing development experiment
+
+- **Requested by Hank:** focus on SOL and continue optimization after the frozen cross-coin comparison.
+- **Implemented scope:** `config/sol_exit_optimization_v1.yaml` and Checkpoint21; compare fixed 3/5/10/15-minute holds, keeping the original five-minute raw forecast and long-only entry specification unchanged. The cross-coin frozen spec is preserved.
+- **Selection:** preceding 60 calendar days of completed shadow tickets, minimum 30, weekly net-PnL selection, cash wins ties; independent own-history control. Open trades retain their decision-time exit horizons.
+- **Checks:** original five-minute forecast application/PnL parity; constant decision-time horizon equivalence; fixed extra slippage stresses of 0/0.5/1/2 bps per transaction. July–December 2024 remains development, not independent validation. No notebook/backtest execution during creation.
+
+### 2026-11-30: Align the research presentation with course guidance
+
+- Reviewed Lecture 5, Lecture 9 and the historical Milestone 1 instructions against the selected research report and native Google Slides.
+- Made the user/use case, feature ranges, pre-evaluation correlation criterion and prediction-versus-economics distinction explicit. The physical last slide now contains the tangible forecast-information result and net-PnL plot; supplementary evidence precedes it.
+- Recorded incomplete empirical feature-distribution diagnostics, selected-model standalone/passive controls and independent evaluation in `reports/slides/guidelines-review.md`. Existing evidence does not justify claiming full rubric completion or market-independent trading alpha.
+- Preserved the selected model and saved results; no models, backtests or new statistical diagnostics were run. Updated the local deck snapshot and plan after structural and visual review.
+
+### 2026-11-30: Consolidate the presentation notebook path
+
+- **Requested by Hank:** consolidate checkpoint notebooks around the work being presented and make the code clearer.
+- **Implemented:** four notebooks under `python/notebooks/presentation/`: data/inputs, forecasts, fixed long-SOL trading rules, and results. Shared mechanics are in `python/notset/presentation.py`; `sources.json` pins 34 existing artifacts/configs by SHA-256. The selected target, fitting sample, model scaling and trading policy are retained.
+- **Default behavior:** read pinned saved results and draw reporting plots. Optional switches rebuild inputs, refit the three core relative models, or replay the four selected/control schedules. Refit/replay branches require parity before saving unique reproduction artifacts and appending a registry record; they do not replace selected outputs. Notebook 4 reads the saved unsuccessful lower-cutoff and extra-input results.
+- **Preserved:** original checkpoint files at their original paths, historical modules, configs, selected/frozen outputs and all 324 existing registry records. This is a presentation consolidation, not another experiment or new model selection.
+- **Validation:** notebook JSON/cell structure, Python syntax, empty execution state, pinned-file hashes, identical training-scaler AST, protected-source hashes and whitespace checks. No notebook cells, fitting, backtests, diagnostics, tests or protected-data access were executed. Runtime parity remains for Hank to verify manually.
+
+### 2026-11-30: Replace the presentation walkthrough with a fresh-data reproduction pipeline
+
+- **Clarified by Hank:** the professor must be able to reproduce the results and validate the method on different data. Loading pinned historical results by default does not satisfy this goal. This supersedes the preceding saved-results presentation design.
+- **Implemented:** notebooks 1–4 now build inputs from market data, fit all five model variants for BTC-relative and raw targets, evaluate new forecasts, generate new main/control and lower-cutoff trade schedules, and display this run's results. Their normal path has no dependency on historical predictions, scores or tickets.
+- **Configuration:** `config/presentation.yaml` sets input source/location, dates, follower, fixed model/trading parameters and output run name. q/PyKX remains the original data path; an explicit three-table Parquet contract supports external evaluators without q. Both paths retain the original protected-period guard and use the same causal features, common sample and accounting.
+- **Provenance:** each new run records configuration, implementation/notebook hashes, software versions and constructed-data fingerprints. Stages save new hashed artifacts and append success/failure records without modifying selected results. Later notebooks verify the run they consume. Notebook 4's optional historical comparison checks full forecast and trade tables only on the original sample.
+- **Validation:** Python/notebook syntax, unexecuted notebook state, stage contracts, absence of historical-source dependencies in the core pipeline, retained feature-interval procedure, protected-source hashes and whitespace checks. Added synthetic regression checks for feature causality, training purge and artifact integrity; they were not executed. No notebook cells, fitting, backtests, diagnostics or protected-data access were run. Exact numerical parity remains unverified until Hank executes the pipeline.
+
+### 2026-11-30: Move checkpoint history out of the active notebook directory
+
+- **Requested by Hank:** put checkpoint notebooks in research so the paper reproduction notebooks are easier to find.
+- Moved all 32 `Checkpoint*.ipynb` files from `python/notebooks/` to `research/notebooks/`. Verified every destination file against its pre-move SHA-256; notebook source, saved outputs and metadata are unchanged.
+- Updated active documentation links and root navigation. `python/notebooks/presentation/` remains the supported four-stage paper reproduction path.
+- Kept historical embedded self-paths, registry records, frozen manifests and recorded configuration paths as originally written. The archive README explains the old-to-new location mapping. No model/backtest execution, notebook-content rewrite, commit or push was performed.

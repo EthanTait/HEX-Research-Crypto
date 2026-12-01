@@ -1,5 +1,7 @@
 # Milestone 1 plan
 
+> **Historical milestone record.** This document retains its November 2026 milestone scope and results. Current presentation selection is [Checkpoint31](../../../research/notebooks/Checkpoint31.ipynb): five-minute BTC-relative SOL prediction with an unhedged long-only application. See [the current result](../../checkpoint31.md) and [current work plan](../../../docs/PREDICTION_PLAN.md). Tasks, metrics and architecture below are historical, not new instructions to run research.
+
 Due **Mon 2026-11-09** (group). Course sheet: [`INSTRUCTIONS.md`](INSTRUCTIONS.md). Thesis: [`../../../docs/THESIS.md`](../../../docs/THESIS.md).
 
 **How we work through this:** one step per session in VS Code. Each step lists decision points (`D#`). Claude proposes options with a recommendation, **Ethan decides**, and the decision is logged in `docs/DECISIONS.md` before code is written. Nothing below a decision point gets built until it's decided.

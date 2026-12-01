@@ -1,0 +1,37 @@
+name: sol_btc_selectivity_v1
+status: prepared_for_Hank_to_run
+symbol: SOLUSDT
+hedge_symbol: BTCUSDT
+start: '2024-01-01'
+end: '2024-12-31'
+data_start: '2023-11-01'
+reference_directory: output/checkpoint25/checkpoint25_20261130T180322Z_336d9755
+baseline_directory: output/checkpoint26/checkpoint26_20261130T181120Z_dcfcb1fb
+regime_directory: output/checkpoint27/checkpoint27_20261130T193600Z_8c295822
+signal_target: five_minute_volatility_scaled_BTC_relative_SOL_return
+models: [residual_seven, residual_own_history]
+policies: [long_only, short_only, two_sided]
+score_gates: [3, 4, 5]
+entry_threshold: 3.0
+ramp_width: 1.5
+gate_rule: keep_original_signed_weight_only_when_absolute_score_ge_gate
+preserve_accepted_trade_sizing: true
+capital_usd: 100000.0
+budget_basis: combined_absolute_SOL_and_BTC_entry_notional
+decision_interval_minutes: 5
+entry_delay_minutes: 1
+hold_minutes: 10
+beta_window_days: 7
+beta_lag_minutes: 1
+forecast_scale_days: 7
+minimum_scale_observations: 1440
+taker_fee_bps: 5.0
+bootstrap_seed: 42
+bootstrap_samples: 2000
+block_days: 7
+minimum_days_for_regime_interval: 10
+extra_slippage_bps_per_transaction: [0.0, 1.0, 2.0]
+funding_modeled: false
+market_impact_modeled: false
+compounding: false
+protected_data_access_authorized: false

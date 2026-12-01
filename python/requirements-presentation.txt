@@ -1,0 +1,15 @@
+# core versions recorded by the original forecast run
+numpy==1.26.4
+pandas==2.2.3
+scikit-learn==1.9.0
+scipy
+matplotlib
+statsmodels
+PyYAML
+ipython
+jupyterlab
+ipykernel
+# portable market-data backend; pykx/q are needed only for backend: q
+pyarrow
+# synthetic regression checks
+pytest

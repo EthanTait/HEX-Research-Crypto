@@ -1,6 +1,15 @@
 # Learnings
 
-What each run taught us. Read before proposing the next change. Lines are added through `/iterate` or `/retro`, and Ethan confirms each one. Wrong lines get struck through with the run that contradicted them, never deleted. Every line cites run ids from `experiments/registry.jsonl`.
+> **Current selection (2026-11-30):** Checkpoint31, five-minute BTC-relative SOL forecasts applied to unhedged long-only SOL at gate3. The original lessons below retain their historical model/target definitions; they are not all results of the selected candidate. See [current evidence](../reports/checkpoint31.md).
+
+What each run taught us. Read before proposing changes. The current evidence section records runs reviewed by Hank and his explicit candidate selection; earlier entries retain their original confirmation status. Correct lessons by adding the contradicting run rather than deleting history. Source identities refer to `experiments/registry.jsonl`.
+
+## Selected-candidate evidence (November 30, 2026)
+
+- `checkpoint31_20261130T205843Z_afe6cfc2`: seven-feature median daily residual IC 0.052184 versus own-history 0.022854; paired median daily gain 0.026712 with seven-day block interval [0.018523, 0.035978]. Ranking improvement is clearer than squared-error improvement versus own-history, whose interval includes zero.
+- Same run, `relative_seven`: 233 unhedged long SOL trades, $14,406.70 net after modeled costs, positive calendar halves. A relative target does not remove traded market exposure. The five best trades contribute $19,912.78; removing them leaves −$5,506.08. Positive modeled PnL is not independently established profitability.
+- `checkpoint32_20261130T210709Z_f7588d67`: gates2.5/2 increased trades to 549/1,302 and reduced net to $5,561.08/−$19,858.86. Newly eligible bands did not cover costs, and concentration/downside worsened. Hank retained Checkpoint31 gate3; more trades did not diversify the edge under these rules.
+- Both runs use repeatedly inspected 2024 development. Preserve controls, negative findings, original configs and registry entries; do not call the selection an untouched test or a formal checksum freeze.
 
 ## Carried over from the homeworks (1-min Binance, before this repo)
 

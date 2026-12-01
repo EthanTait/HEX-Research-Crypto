@@ -1,0 +1,46 @@
+# frozen by hank on 2026-11-23; changes require a new spec version
+name: frozen_raw_long_v1
+frozen_on: '2026-11-23'
+leader: BTCUSDT
+followers: [SOLUSDT, XRPUSDT, DOGEUSDT, ETHUSDT]
+features: [btc_ema3_15, gap15, gap60, own_ema3, tib, tib_diff, btc_vol]
+control_features: [own_ema3, tib]
+eligibility:
+  lagged_raw_book_required: true
+  book_lag_minutes: 1
+  reason: preserve Checkpoint15 matched-feature availability, including SOL reference parity
+dates:
+  data_start: '2023-11-01'
+  data_end: '2024-12-31'
+  forecast_start: '2024-01-01'
+  forecast_end: '2024-12-31'
+  evaluation_start: '2024-07-01'
+  evaluation_end: '2024-12-31'
+target:
+  name: raw_follower_y5
+  horizon_bars: 5
+  volatility_halflife_minutes: 1440
+  volatility_min_periods: 360
+beta: {window_days: 7}
+walk_forward: {window_days: 60, test_days: 7, purge_bars: 5}
+model: {type: ridge, alpha_per_row: 1.0, target_clip: 5.0, feature_clip: 5.0}
+strategy:
+  side: long_only
+  entry_threshold: 3.0
+  ramp_width: 1.5
+  decision_interval_minutes: 5
+  entry_delay_minutes: 1
+  hold_minutes: 5
+  capital_usd_per_independent_coin: 100000.0
+  forecast_scale_days: 7
+  minimum_scale_observations: 1440
+  taker_fee_bps: 5.0
+  quote_cost: observed_touch
+  stale_exit: first_subsequent_valid_quote
+  same_timestamp_paid_close_reopen: true
+  compounding: false
+  btc_hedge: false
+uncertainty: {block_days: 7, bootstrap_samples: 1000, bootstrap_seed: 42}
+references:
+  sol_forecast_run: checkpoint15_20261123T231613Z_dc827fb9
+  sol_pnl_run: checkpoint18_20261123T233535Z_1a13d804

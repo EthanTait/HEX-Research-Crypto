@@ -1,6 +1,6 @@
 # Signal Research Plan - Ethan Tait (as submitted, Oct 2026)
 
-Kept as submitted. Where the project has moved on since, see `docs/DECISIONS.md` (2026-11-05): the TWAP execution metric and simulated parent orders are retired, and the target is now the BTC-hedged spread.
+Editorial status, November 30, 2026: the proposal body below is preserved as submitted. Current selection is [Checkpoint31](../../research/notebooks/Checkpoint31.ipynb), five-minute BTC-relative SOL prediction with unhedged long-only SOL as a secondary application. Parent-order/TWAP execution and mandatory traded BTC hedging are historical. See [THESIS.md](../../docs/THESIS.md) and [DECISIONS.md](../../docs/DECISIONS.md).
 
 ## Idea
 - lead-lag between crypto perps: does one instrument move first and others follow

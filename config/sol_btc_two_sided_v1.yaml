@@ -1,0 +1,32 @@
+name: sol_btc_two_sided_v1
+status: development_comparison_not_frozen
+symbol: SOLUSDT
+hedge_symbol: BTCUSDT
+start: '2024-01-01'
+end: '2024-12-31'
+data_start: '2023-11-01'
+reference_run: checkpoint25_20261130T180322Z_336d9755
+reference_directory: output/checkpoint25/checkpoint25_20261130T180322Z_336d9755
+signal_target: five_minute_volatility_scaled_BTC_relative_SOL_return
+models: [residual_seven, residual_own_history]
+policies: [long_only, short_only, two_sided]
+capital_usd: 100000.0
+budget_basis: combined_absolute_SOL_and_BTC_entry_notional
+entry_threshold: 3.0
+ramp_width: 1.5
+decision_interval_minutes: 5
+entry_delay_minutes: 1
+hold_minutes: 10
+beta_window_days: 7
+beta_lag_minutes: 1
+forecast_scale_days: 7
+minimum_scale_observations: 1440
+taker_fee_bps: 5.0
+bootstrap_seed: 42
+bootstrap_samples: 2000
+block_days: 7
+extra_slippage_bps_per_transaction: [0.0, 1.0, 2.0]
+funding_modeled: false
+market_impact_modeled: false
+compounding: false
+protected_data_access_authorized: false

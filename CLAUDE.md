@@ -4,12 +4,15 @@ Guidance for Claude Code sessions in this repo. Read this, then `research/LEARNI
 
 ## What this is
 
-HEX Research (Ethan Tait, Hank Rugg), group project for a Fordham MSQF crypto / algo trading course. The thesis is a **BTC-hedged spread forecast** for alt perps (`docs/THESIS.md`). The current deliverable is **Milestone 1, due Mon 2026-11-09**: `reports/milestones/milestone-1/PLAN.md` is the source of truth for what to do next.
+HEX Research (Ethan Tait, Hank Rugg), Fordham MSQF crypto / algo trading project. Selected presentation candidate: Checkpoint31 (Hank retained it after rejecting Checkpoint32 lower thresholds; no further tuning requested), saved five-minute BTC-relative SOL forecasts applied to long-only SOL without a BTC position. Hank explicitly selected the existing five-minute residual target. This supersedes mandatory BTC trading for this experiment. Gate3/ramp1.5, five-minute decisions, one-minute delay, ten-minute hold and $100k SOL entry-notional cap remain fixed. Forecast evidence is primary; unhedged PnL retains market exposure. See config/sol_relative_btc_long_only_v1.yaml and docs/DECISIONS.md. Preserve historical hedged results and frozen raw-return artifacts. Hank runs research; no execution/backtest or protected-data access during preparation. TWAP and Java replay remain outside scope.
+
 
 ## How Ethan works (follow this)
 
+- **Hank runs research code.** Prepare notebooks and perform static source checks only. Do not execute notebook cells, model fitting, backtests or research diagnostics unless Hank explicitly asks you to run them. Agreement to prepare the next experiment is not execution permission.
+
 - **Ethan makes the decisions.** For every open choice (the `D#` items in the plan, or anything new), give 2-3 options with a recommendation and the trade-off, ask him (AskUserQuestion when available), and log the answer in `docs/DECISIONS.md` before building on it. Don't pick silently.
-- One plan step per session. Finish it, tick the checkbox in `PLAN.md`, say what's next.
+- Current work is documenting/presenting Checkpoint31, not resuming historical research steps. Keep `docs/PREDICTION_PLAN.md` accurate; do not check off paper/slides, winner audit or holdout work merely because documentation changed.
 - Equations in plain ASCII (`e_j(t) = r_j(t) - beta_j(t) * r_BTC(t)`); LaTeX doesn't render for him.
 - Tie methodology back to his MSQF coursework and the lectures by name: IS/OOS and factor models (Quant Methods), PCA / Kalman / VAR (Time Series Econometrics), backtesting logic (Risk Management), Lecture 4/5/9 slides.
 - Code comments: terse, lowercase, why not what. **No docstrings** (he strips them). No essay-style markdown in notebooks.
@@ -39,21 +42,21 @@ Skills in `.claude/skills/`: `/m1-step` (next plan step), `/iterate` (one improv
 
 ## Repo map
 
-- `docs/`: THESIS, DATA (data chapter), EVALUATION (pre-registered metrics), ARCHITECTURE (q -> Python -> Java contract), DECISIONS (log), SETUP
+- `docs/`: THESIS, DATA (data chapter), EVALUATION (current forecast protocol; earlier registrations in the decision log), ARCHITECTURE (active q -> Python forecasting contract), PREDICTION_PLAN (current work), DECISIONS (log), SETUP
 - `python/notset/`: package (io, features, models, eval); `python/scripts/`: one entry point per figure or result; `python/tests/`: alignment and look-ahead asserts
-- `q/`: data layer (Ethan). `java/`: strategy replay (not needed for Milestone 1)
+- `q/`: data layer (Ethan). `java/`: deferred replay proposal (not needed for the current deliverable)
 - `config/*.yaml`: one per experiment; `config/local.yaml` (gitignored) has machine paths
 - `output/` (gitignored): figures and run artifacts. Chosen figures are copied into `reports/.../figures/`
 - `data/` (gitignored): course archive in `data/raw/fordham`, ticks in `data/raw/tick`, HDB in `data/hdb`
 
 ## Research rules (from Lecture 9 and `docs/EVALUATION.md`)
 
-- Splits: 2023 selection and survey, 2024 sliding-window walk-forward (the improvement loop lives here), **2025-01 to 2025-11 clean holdout, only via `/holdout`**.
+- Splits: 2023 selection and survey, 2024 sliding-window walk-forward (the improvement loop lives here), **2025-01 to 2025-11 protected holdout, only via `/holdout`**. Disclose any prior EDA/performance access before calling it untouched.
 - Every normalizer is trailing: z-scores, winsor bounds, betas, vol. No full-sample statistics in anything that feeds a forecast.
-- Purge h bars between fit and test windows. Overlapping 5-min targets inflate t-stats: use daily metrics and day-block bootstrap.
-- Linear (ridge) first. Collinearity threshold 0.7. 5-8 features. A naive baseline on every chart.
+- The selected target is five-minute, so preserve the five-minute purge and overlapping-label dependence. Use daily metrics and paired seven-day block uncertainty. The delayed ten-minute target in Checkpoint30 has different completion/purge requirements and is not selected.
+- Linear (ridge) first. Use zero-return and own-history baselines plus matched cross-asset ablations. Keep the feature/lag menu small and log every trial.
 - Correlations above ~5% with a 1-5 min forward target are suspicious: check for look-ahead first.
-- Costs on both legs of the hedge: about 5 bps taker per side plus half spread. Backtest stages: mid-to-mid -> fees + spread -> one-bar delay.
+- Primary evidence is relative-target forecast IC and incremental prediction loss; selected secondary evidence is unhedged SOL PnL with costs, exposure, concentration and uncertainty. TWAP/desk execution is historical. Do not describe the application as hedged, cointegrated or independently validated.
 - Annualize with 525,600 minutes per year (24/7 market).
 
 ## Data gotchas (verified in the homeworks; keep this list current)
@@ -75,4 +78,4 @@ Added from the full-archive audit (2026-11-05, details in `docs/DATA.md`):
 
 ## Environment
 
-WSL2, conda env `notset` (Python 3.12, numpy, pandas, scipy, statsmodels, scikit-learn, matplotlib, pyyaml, pykx), KDB-X Community, OpenJDK 21. See `docs/SETUP.md`. Data paths come from `config/local.yaml`, never hardcoded.
+WSL2 or macOS, conda env `notset` (Python 3.12, numpy, pandas, scipy, statsmodels, scikit-learn, matplotlib, pyyaml, pykx), KDB-X Community. Java/OpenJDK is optional for a deferred layer. See `docs/SETUP.md`. Data paths come from `config/local.yaml`, never hardcoded.

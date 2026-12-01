@@ -1,148 +1,48 @@
-# Architecture: q → Python → Java
+# Architecture: q data, Python forecasts and SOL accounting
 
-The stack is fixed; see `DECISIONS.md` (2026-09-24, 2026-11-05). This file is the contract between the layers, so each of us can work on one layer without breaking the others.
+Updated November 30, 2026. The selected deliverable is [Checkpoint31](../research/notebooks/Checkpoint31.ipynb): five-minute BTC-relative SOL prediction, with a secondary unhedged long-only application. Java, parent orders, TWAP and market making are outside the active scope.
 
-**Ownership:** Ethan writes the q layer. Hank wires his tick capture into it. Python and Java are built step by step in VS Code with Claude, following `reports/milestones/milestone-1/PLAN.md`.
+## Data path
 
-**Two data sources, one contract:** the course 1-min archive (now) and Hank's tick capture (slot, later). Research code calls the same query functions whichever source sits behind them.
+The historical Binance minute files are ingested into a date-partitioned q HDB. `q/lib/bars.q` exposes queries; PyKX supplies common-grid panels to Python. Python constructs causal features and targets, fits chronological forecasts, and evaluates daily prediction metrics and approximate SOL taker tickets.
 
-```
- raw files: course 1-min .csv.gz (now) | Hank's ticks (later)
-        │  named pipe + .Q.fps (streaming load, never fully in memory)
-        ▼
-┌───────────────────────────────┐
-│  LAYER 1 · kdb+/q             │   storage + cleaning + event-time joins
-│  HDB: trade, quote, (depth)   │   q/lib/*.q  = the only way research touches ticks
-│  derived: grids, features     │
-└──────────────┬────────────────┘
-               │ PyKX (embedded or IPC)
-               ▼
-┌───────────────────────────────┐
-│  LAYER 2 · Python             │   features, models, evaluation
-│  python/notset/               │   writes signals + params back to q / config
-└──────────────┬────────────────┘
-               │ event stream + signals, pulled from q via javakdb (IPC)
-               ▼
-┌───────────────────────────────┐
-│  LAYER 3 · Java               │   event-driven replay engine
-│  java/                        │   latency + fill models, strategy state
-└──────────────┬────────────────┘
-               │ fills, positions  → written back to q → evaluated in Python
-               ▼
-            results
-```
+| Component | Responsibility |
+|---|---|
+| `q/schema/bars.q`, `q/load/bars.q` | Historical `l1bar`, `tradebar`, `bookbar` ingestion |
+| `q/lib/bars.q`, `q/init.q` | Query contract and HDB initialization |
+| `python/notset/io.py` | PyKX access, common grids, cache and historical holdout guard |
+| `python/notset/features/base.py` | Liveness, log returns, EMAs, RMS volatility and rolling return beta |
+| `python/notset/features/build.py`, `target.py` | Historical features and rolling-beta residual labels |
+| `research/notebooks/Checkpoint15.ipynb` | Actual SOL-only Ridge fitting source for the selected forecasts |
+| `research/notebooks/Checkpoint31.ipynb` | Saved relative/raw forecasts, prediction metrics and selected SOL-only accounting |
+| `python/notset/eval/single_asset.py` | Fixed-quantity, delayed, nonoverlapping SOL tickets |
+| `python/notset/eval/beta.py` | Daily marks, PnL block intervals and HAC factor diagnostics |
+| `python/notset/eval/metrics.py`, `regimes.py` | Daily rank IC and conditional block inference |
+| `python/notset/eval/registry.py` | Append-only run records and git metadata |
+| `research/notebooks/Checkpoint32.ipynb` | Rejected lower-threshold participation study |
 
-## Layer 1: kdb+/q (data)
+The generic walk-forward module supports earlier pooled studies. Do not assume calling its historical defaults reproduces Checkpoint15's SOL-only fitted sample or penalty conventions.
 
-**Responsibilities**
-- Ingest raw course files into a **date-partitioned HDB** (`data/hdb/`), sorted by `sym, time` with the `p#` attribute on `sym`.
-- Clean: remove duplicates by `seq`, flag crossed or locked books, flag gaps, keep exchange timestamps as they are.
-- Provide a **query library** (`q/lib/`). Research code calls these functions and never writes ad-hoc joins against raw tables. Candidates:
-  - `bars[tbl; syms; d0; d1; bucket]`: clock-time bars via `xbar`
-  - `grid[syms; d0; d1; mode]`: common event grid (fixed-interval, refresh-time, or volume clock)
-  - `markout[events; horizons]`: forward mids via `aj`
-  - `flow[syms; window]`: signed volume / imbalance via `wj`
-- Store heavy derived tables (grids, feature panels) back into the HDB as their own partitioned tables so Python loads them instead of recomputing.
+## Reproduction contract
 
-**1-min bar tables (Milestone 1)**, one per course dataset, partitioned by date, `p#` on `sym`. Column lists come from `data/DataDescription.docx`; keep the course names so Python code reads the same either way.
+Checkpoint31 pins source hashes, loads Checkpoint15's full and scored forecasts/targets and uses the preserved raw-return snapshot for parity. It queries development-period quotes through q/PyKX and independently rebuilds four SOL-only schedules. Threshold3 score and raw-control ledger checks must pass before interpretation.
 
-```q
-/ sketch only; Ethan writes the real schema in q/schema/
-l1bar:   ([] date; sym; ts_end:`timestamp; bin_id; carryover; close_mid; close_bid; close_ask; ...)
-tradebar:([] date; sym; ts_end:`timestamp; bin_id; carryover; buy_volume; sell_volume; vwap; ...)
-bookbar: ([] date; sym; ts_end:`timestamp; bin_id; carryover; best_bid; best_ask; ...)
-```
+Checkpoint31's final cell saves tables, predictions, scores, trade/decision ledgers, a figure, config and provenance under `output/checkpoint31/<run_id>/`, then appends one registry record per application/control including cash. Forecast quality tables are saved separately from trading metrics. Original records retain creation-time fields such as `status: prepared_for_Hank_to_run`; completed runs are established by their saved artifacts and append records, not by rewriting historical settings.
 
-Query functions Python needs for Milestone 1 (names are a proposal; Ethan decides):
-- `bars[tbl; syms; d0; d1; cols]`: one table for a symbol list and date range, on the common 1-min grid
-- `coverage[tbl; d0; d1]`: rows, missing days, carryover counts per sym (the data-chapter table)
+## q and timing contract
 
-**Tick schemas (slot for Hank's capture; adjust once the actual files are described)**
+Research calls `bars[tbl; syms; d0; d1; cols]` and `coverage[tbl; d0; d1]`. q is Ethan's layer; changes require an explicit request. Machine paths live in `config/local.yaml`; HDB initialization can change the working directory, so Python resolves repository-root paths.
 
-```q
-trade:([] date:`date$(); sym:`symbol$(); time:`timestamp$(); seq:`long$();
-          price:`float$(); size:`float$(); side:`short$())          / side: 1 buy-aggressor, -1 sell
-quote:([] date:`date$(); sym:`symbol$(); time:`timestamp$(); seq:`long$();
-          bid:`float$(); bsize:`float$(); ask:`float$(); asize:`float$())
-/ optional, only if an idea needs it:
-depth:([] date:`date$(); sym:`symbol$(); time:`timestamp$(); seq:`long$();
-          isbid:`boolean$(); px:`float$(); qty:`float$())            / L2 incremental updates
-```
+Maintain one shared minute grid before shifts. Partition dates follow source files; book snapshots are shifted one minute before feature use. Mask stale and post-stale return bars. Preserve future-label missingness instead of filtering forecast eligibility on future data. Details and known gaps: [DATA.md](DATA.md).
 
-**Conventions**
-- `time` is a q `timestamp` (ns) in **UTC**, converted from exchange epoch-ms. We never store local time.
-- Within a timestamp, order events by `seq`. Trades sharing `time` and `side` usually belong to one taker order sweeping levels. Keep them as separate rows and aggregate in queries.
-- Community Edition limits (as documented at time of writing): about 16 GB RAM per process, 4 secondary threads, 8 IPC connections. A partitioned HDB memory-maps from disk, so the RAM cap limits how much a *single query* can hold, not the dataset size. Query one date or symbol at a time.
+Model standardization/clipping uses training data only. Beta is a seven-day return slope shifted one minute. The selected label sums five future residuals using each minute's lagged beta, scaled by current residual volatility. The traded SOL position has no BTC leg and is not a fixed-beta residual payoff.
 
-## Layer 2: Python (research)
+## Historical and deferred layers
 
-**Responsibilities**: feature construction beyond what's easier in q, model fitting (regression, PCA, Kalman, VAR, classifiers), the evaluation protocol from `EVALUATION.md`, and plots.
+The two-leg ticket helper, delayed-payoff target, regime helpers, desk modules and previous notebooks retain their meanings. They support historical comparisons rather than a mandatory hedge or production execution service. `java/` contains a deferred proposal, not an implemented replay engine. Tick schemas, loading, minute aggregation and tick-specific holdout enforcement remain future work; [the tick-study plan](../reports/tick-study/README.md) does not authorize reserved-data access.
 
-**Interface to q**
-```python
-import pykx as kx
-# embedded (q runs inside the Python process; needs licence via QLIC)
-kx.q('\\l data/hdb')
-df = kx.q('grid[`BTCUSDT`ETHUSDT; 2025.10.01; 2025.10.07; `refresh]').pd()
-# or IPC to a running q process (counts against the 8-connection limit)
-with kx.SyncQConnection(port=5010) as q:
-    df = q('markout', events, horizons).pd()
-```
+## Presentation reproduction pipeline
 
-**Structure**
-```
-python/
-├── notset/          # importable package: io.py (PyKX wrappers), features/, models/, eval/
-├── scripts/         # reproducible entry points, one per result/figure
-└── notebooks/       # exploration only; outputs stripped before commit
-```
+Run the [four presentation notebooks](../python/notebooks/presentation/README.md) in order. `config/presentation.yaml` controls the data source, dates, fixed model/trading parameters and output run name. `python/notset/presentation.py` implements the source adapters, shared causal inputs, weekly Ridge fits, forecast evaluation and existing fixed-quantity SOL accounting. Market data come from q/PyKX or the documented portable Parquet tables; no saved predictions enter model fitting or trading.
 
-Every run that produces a metric appends one line to `experiments/registry.jsonl` (see `experiments/README.md`), so results stay traceable to a config and a git hash.
-
-## Layer 3: Java (execution)
-
-**Role for this thesis:** replay of the hedged spread strategy with state: two legs, position limits, one-bar (later sub-second) decision delay, fees and spread per leg. It is not needed for Milestone 1; the first Java test is reproducing the vectorized Python PnL at zero delay.
-
-**When it earns its place**: vectorized mid-to-mid PnL (the Lecture 4 method) runs in Python/q. Java takes over once a strategy needs **sequential state**, which is awkward in vectorized q and slow in Python loops:
-- decision latency and order latency (signal at t, order arrives at t + L)
-- position and risk limits, cooldowns, kill switches
-- order lifecycle (send / ack / fill / cancel) and fill models (taker at touch + fee; passive with a queue model if we ever need it)
-- deterministic tick-by-tick replay of a merged `trade` + `quote` event stream
-
-**Sketch**
-```
-java/
-├── pom.xml
-└── src/main/java/notset/
-    ├── feed/        # EventSource: pulls merged, time-ordered events from q (javakdb) or exported files
-    ├── engine/      # single-threaded event loop, simulated clock, latency model
-    ├── exec/        # order/fill models, fees
-    ├── strategy/    # Strategy interface: onQuote, onTrade, onTimer -> orders
-    └── report/      # writes fills + positions back to q for evaluation in Python
-```
-
-**Rules**: single-threaded and deterministic (a seeded RNG if anything is random), and the same parameters from `config/` that Python uses. In research mode the signal arrives as a precomputed column in the event stream. In production mode it's computed in q as the data is processed and pushed to Java (see below). Java executes; it doesn't recompute the signal.
-
-## Production path (deployment)
-
-Data is received and processed in q, and the signal is computed **in the same pass**, then pushed to the Java engine. The slow part is market-data latency from the exchange; computing the signal is quick by comparison.
-
-```
-exchange websocket (trades, best bid/offer)
-        │   market-data latency  <- the long leg
-        ▼
-q feed handler → q tickerplant ──► q real-time process: clean + features + SIGNAL (one pass)
-        │                                   │ push (IPC)
-        ▼                                   ▼
-   q RDB / end-of-day → HDB          Java engine: schedule, latency, orders
-```
-
-- **Latency budget** = market-data latency + q compute + push to Java + order send. We measure q compute per update (`\t` over replayed events) to show it's small next to the market-data leg.
-- **Connections:** feed handler, tickerplant, RDB, signal process, Java and one Python/IDE session fit inside Community Edition's 8-connection limit. Count again if the design grows.
-- **For the course** we demonstrate this by replaying historical events through the same path rather than connecting to live markets.
-
-The research-vs-production gap (Lecture 4: production features differ from research ones) is measurable: compare the precomputed research signal with the one computed incrementally in q on the replayed stream.
-
-## Config
-
-One YAML file per experiment in `config/`, read by all three layers (q via a small loader, Python via `pyyaml`, Java via SnakeYAML). It holds symbols, dates, horizons, windows, latencies and fees. Results record the config file name and git commit hash they came from.
+Each stage persists newly computed artifacts under the named run, records hashes/provenance and logs metrics. Later stages consume and verify those artifacts. The optional historical comparison is separate from the pipeline. Existing checkpoint files and results retain their provenance role. Hank completed the q-based end-to-end run; comparison of saved outputs verified the original forecast and trading results. Synthetic tests and the portable Parquet path remain unverified.

@@ -1,0 +1,36 @@
+name: sol_relative_reproduction
+run_name: sol_relative_2024
+output_root: output/presentation
+# q uses config/local.yaml; parquet uses the three tables documented in the notebook guide
+backend: q
+input_directory: data/validation
+symbol: SOLUSDT
+leader: BTCUSDT
+data_start: '2023-11-01'
+start: '2024-01-01'
+end: '2024-12-31'
+evaluation_label: previously_inspected_2024_development
+beta_window_days: 7
+forecast_horizon_minutes: 5
+training_days: 60
+refit_days: 7
+purge_minutes: 5
+feature_clip: 5.0
+target_clip: 5.0
+ridge_penalty_per_row: 1.0
+entry_threshold: 3.0
+ramp_width: 1.5
+forecast_scale_days: 7
+minimum_scale_observations: 1440
+decision_interval_minutes: 5
+entry_delay_minutes: 1
+hold_minutes: 10
+capital_usd: 100000.0
+taker_fee_bps: 5.0
+entry_thresholds: [3.0, 2.5, 2.0]
+new_band_weight: 0.3333333333333333
+extra_slippage_bps_per_transaction: [0.0, 0.5, 1.0, 2.0]
+block_days: 7
+bootstrap_samples: 2000
+feature_bootstrap_samples: 1000
+bootstrap_seed: 42

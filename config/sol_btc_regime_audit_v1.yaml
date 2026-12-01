@@ -1,0 +1,22 @@
+name: sol_btc_regime_audit_v1
+status: diagnostic_only_no_strategy_change
+start: '2024-01-01'
+end: '2024-12-31'
+regime_data_start: '2023-10-01'
+regime_lookback_days: 30
+regime_clock: UTC_midnight_known_at_day_start
+regime_return: midnight_mid_divided_by_midnight_mid_30_calendar_days_earlier_minus_one
+zero_return_label: flat
+missing_endpoint_label: unknown_no_filling
+forecast_source_directory: output/checkpoint15/checkpoint15_20261123T231613Z_dc827fb9
+trading_source_directory: output/checkpoint26/checkpoint26_20261130T181120Z_dcfcb1fb
+forecast_models: [own_history, own_plus_btc, sol_seven]
+forecast_target: five_minute_volatility_scaled_BTC_relative_SOL_return
+regime_dimensions: [SOL_regime, BTC_regime, joint_regime]
+bootstrap_seed: 42
+bootstrap_samples: 2000
+block_days: 7
+minimum_days_for_interval: 10
+refit_models: false
+change_trades_or_training_weights: false
+protected_data_access_authorized: false

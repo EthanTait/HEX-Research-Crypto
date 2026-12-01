@@ -1,85 +1,263 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{graphicx}
-
-\title{Checkpoint 1: Bitcoin-Led Cross-Asset Signals}
-\author{HEX Research | Ethan Tait and Hank Rugg}
-\date{November 9, 2026}
-
+\usepackage[margin=0.9in]{geometry}
+\usepackage{graphicx,amsmath,booktabs,array,tabularx,float,placeins}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor,xurl,microtype}
+\usepackage[hidelinks]{hyperref}
+\definecolor{hexblue}{HTML}{183A56}
+\hypersetup{pdftitle={BTC-Relative Return Forecasting in Solana},pdfauthor={Ethan Tait and Hank Rugg}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\newcommand{\money}[1]{\$#1}
+\title{\color{hexblue}BTC-Relative Return Forecasting in Solana\\\large Cross-Asset Features and a Long-Only Application}
+\author{HEX Research: Ethan Tait and Hank Rugg\\\small Fordham MSQF --- Blockchain, Cryptocurrency and Algorithmic Trading}
+\date{November 30, 2026}
 \begin{document}
 \maketitle
+\begin{abstract}
+We forecast Solana's five-minute BTC-adjusted return using momentum, relative-price gaps and trading flow. Using weekly forecasts on inspected 2024 data, a seven-input linear model achieves median daily rank correlation (IC) 0.0522 versus 0.0229 for a baseline using only SOL momentum and trading flow. The day-by-day IC improvement has a 95\% confidence interval, estimated using seven-day blocks, of [0.0185, 0.0360]; squared-error improvement over the SOL-only baseline is small and uncertain. Adding BTC momentum and relative gaps improves ranking; adding book imbalance or products of inputs does not consistently help. A secondary strategy that buys SOL without a BTC hedge earns \money{14,406.70} after modeled costs across 233 trades. A few winning trades account for all net profit, and the profit confidence interval includes zero. The evidence supports better ranking of BTC-adjusted returns on inspected development data; independent validation remains pending.
+\end{abstract}
 
-\section*{Objective} Test whether a simple forecast of a follower's next-minute BTC-hedged return can improve execution relative to beta-hedged TWAP. The universe is BTC, ETH, SOL, XRP, and DOGE Binance perpetual futures. The descriptive survey uses 2023; monthly walk-forward comparisons use 2024. The 2025 holdout remains reserved. Stale prices are masked before calculating returns, including the return immediately after a stale bar.
+\section{Research question and data}
+Does BTC-related information improve forecasts of SOL's future BTC-adjusted return beyond SOL's own momentum and trading flow? BTC is a market reference, not an assumed causal leader. Relative-return prediction is the primary task; directional SOL trading is a secondary application. The intended users are directional crypto traders choosing when to enter SOL exposure. The practical question is whether cross-asset information improves entry timing beyond SOL-only signals. The main prediction measure is the median daily improvement in rank correlation over the SOL-only baseline; profit after costs assesses the trading application.
 
-\section{Price features and EMA horizons}
-The price feature is an exponentially weighted mean of one-minute mid-price log returns, in basis points, with half-lives of 1, 3, and 5 minutes. Correlation matrices use common valid minutes in 2023.
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{images/ema-correlations.png}
-\caption{Contemporaneous return-EMA correlations at three half-lives.}\label{fig:ema}
-\end{figure}
+The Binance USD-M perpetual archive contains one-minute best-quote, trade and order-book summaries from January 2023 through November 2025. The study uses only SOLUSDT and BTCUSDT. The 2023 history supplies setup and initial training data. Forecasts cover January--December 2024, with November--December 2023 supplying initial training history. The 2024 sample was repeatedly inspected and informed research choices, so results are development evidence even though each forecast uses only past training data. No independent 2025 or later tick-data result is reported.
 
-The correlation structure changes little across these horizons: BTC--ETH stays near 0.84--0.85, while BTC's correlations with the other followers range from about 0.53 to 0.63. The 3-minute half-life is preselected as a middle ground. These correlations describe common movement; they do not establish predictive lead--lag.
+Research reads a kdb+/q database through PyKX and performs modeling in Python. Instruments share one minute grid. Bars containing carried-forward prices and the following return are excluded; missing prices are not filled. Book snapshots are shifted one minute before use. Missing archive days remain missing. The evaluation sample contains 515,024 observations and 364 days with defined IC, or 97.72\% of the source reporting grid.
 
-\section{Typical versus high-volatility conditions}
-For the chosen half-life, daily correlation matrices are averaged with equal weight per day. Eligible days have at least 95\% common return coverage. The high-volatility day maximizes BTC realized volatility, measured by the square root of summed squared minute returns.
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{images/high-volatility.png}
-\caption{Average daily correlation, August 17, 2023, and their difference.}\label{fig:vol}
-\end{figure}
+\section{BTC-relative prediction target}
+For minute-end mid-price $m_j(t)$, define
+\begin{align*}
+r_j(t)&=\log m_j(t)-\log m_j(t-1),\\
+e(t)&=r_{\mathrm{SOL}}(t)-\beta(t)r_{\mathrm{BTC}}(t),\\
+y_5(t)&=\frac{\sum_{k=1}^{5}e(t+k)}{\sigma_e(t)}.
+\end{align*}
+Let $e(t)$ be the BTC-adjusted return, also called the residual. The ordinary least-squares slope $\beta(t)$ measures SOL's sensitivity to BTC. It uses seven trailing calendar days of returns available for both coins, requires at least one quarter of the window and is shifted one minute. It therefore uses information through $t-1$. No regression intercept is subtracted. The adjusted-return volatility $\sigma_e(t)$ is the square root of exponentially weighted squared residuals, with a one-day half-life and 360-observation minimum, using data through $t$.
 
-On August 17, correlations rise across all pairs. BTC--XRP increases from about 0.60 on the average day to 0.94; BTC--DOGE rises from 0.66 to 0.90. Common market exposure is therefore especially prominent on this selected stress day. One day illustrates this contrast; it does not establish a general regime effect.
+A positive target indicates SOL outperformance relative to estimated BTC exposure. Each future residual uses its own lagged beta; any missing residual invalidates the five-minute outcome. This volatility-scaled target is not a probability, a price ratio or the payoff of a fixed-beta hedge. The source frequency is one minute; the forecast horizon is five minutes. Adjusting returns for BTC does not establish a long-run relationship between price levels.
 
-\section{Volume-weighted index}
-Each day's weights use the prior day's approximate USDT turnover (base volume times minute mid-price). The index return is the weighted sum of simple returns. Histograms use common valid 2023 minutes; the displayed range omits extreme tails.
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.80\textwidth]{images/return-distributions.png}
-\caption{One-minute return distributions for five instruments and the volume-weighted index.}\label{fig:hist}
-\end{figure}
-
-Returns are sharply peaked and heavy-tailed. Full-sample minute-return standard deviations are about 6.2 bps for BTC, 14.2 bps for SOL, and 6.6 bps for the index. The index is less volatile than the smaller coins, but not less volatile than BTC.
-
-\section{Forecast and improvement loop}
-
-\subsection{What we predict}
-For each follower (ETH, SOL, XRP, and DOGE), the model predicts its next-minute move after removing its estimated BTC exposure:
+\section{Feature construction and exploration}
+\subsection{Economic roles, units and timing}
+Let $E_s(x)$ denote an exponentially weighted moving average (EMA) with span $s$ and smoothing coefficient $2/(s+1)$. Span is distinct from half-life. Define trade imbalance by
 \[
-y_{i,t+1}=r_{i,t+1}-\beta_{i,t}r_{\mathrm{BTC},t+1}.
+I_j(t)=\frac{V_{\mathrm{buy},j}(t)-V_{\mathrm{sell},j}(t)}{V_{\mathrm{buy},j}(t)+V_{\mathrm{sell},j}(t)},\qquad F_j(t)=E_5(I_j(t)).
 \]
-Returns are one-minute mid-price log returns in bps. Beta is follower--BTC covariance divided by BTC variance, using 60 valid paired minutes through $t-1$. This known beta defines the next-minute target; no intercept is subtracted. If beta is 1.5, BTC rises 2 bps, and the follower rises 4 bps, the target is $4-1.5(2)=1$ bp: the follower outperformed its BTC exposure.
+A zero denominator produces a missing value. All model features use observations available through the forecast time.
 
-\subsection{The three models}
-All three are linear ridge regressions, fitted separately for each follower. Ridge fits an intercept and feature coefficients while penalizing large coefficients; its fixed penalty is 10. Predictors are standardized using the training period's means and standard deviations.
-\begin{enumerate}
-\item \textbf{BTC EMA only.} Use the 3-minute-half-life EMA of BTC's one-minute returns. This tests whether BTC's recent direction predicts the follower's next BTC-adjusted move.
-\item \textbf{Add own EMA.} Keep BTC EMA and add the same return EMA for the follower. This controls for the follower's own recent movement and allows momentum or reversal to contribute.
-\item \textbf{Add flow.} Keep both return EMAs and add a 3-minute-half-life EMA of the follower's trade imbalance, $(V_{\mathrm{buy}}-V_{\mathrm{sell}})/(V_{\mathrm{buy}}+V_{\mathrm{sell}})$. This tests whether buying or selling pressure adds information beyond prices.
-\end{enumerate}
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{0.20\textwidth}p{0.30\textwidth}X@{}}
+\toprule
+Feature & Definition and units & Economic interpretation\\
+\midrule
+BTC momentum & $E_3(r_{BTC})-E_{15}(r_{BTC})$; log return & Recent BTC acceleration; may capture information not yet reflected in SOL.\\
+15-minute gap & $\sum_{k=0}^{14} e(t-k)$; residual log return & Short BTC-adjusted return gap. A negative gap can indicate SOL lagging its BTC-adjusted path.\\
+60-minute gap & $\sum_{k=0}^{59} e(t-k)$; residual log return & Longer BTC-adjusted return gap; complements the short gap.\\
+SOL momentum & $E_3(r_{SOL})$; log return & Tests whether recent SOL price moves continue or reverse.\\
+SOL flow & $F_{SOL}$; dimensionless, $[-1,1]$ & Smoothed buying/selling pressure; the model tests whether it predicts continuation or reversal.\\
+Relative flow & $F_{SOL}-F_{BTC}$; dimensionless, $[-2,2]$ & Separates SOL pressure from common crypto flow.\\
+BTC volatility & $\log\sqrt{\operatorname{EWMA}(r_{BTC}^2)}$; log volatility & BTC price variability; one-day half-life. In a linear model it shifts the forecast, rather than automatically changing other slopes.\\
+\bottomrule
+\end{tabularx}
+\caption{Seven inputs. Return features and gaps have no fixed bounds; log volatility has no fixed sign. One basis point (bp) is 0.01\%; multiplying log returns by 10,000 expresses them approximately in bps.}
+\end{table}
 
-\subsection{How forecasts change execution}
-For each follower and eligible day, generate one buy and one sell at random valid start minutes using seed 42. Every parent order has \$10,000 arrival notional and 30 one-minute execution opportunities. All models and beta-hedged TWAP face the same orders. Only complete windows with valid prices and forecasts are used.
+The model tests short-run relative adjustment rather than assuming every BTC move predicts a delayed SOL move. Negative gap coefficients imply reversal of recent relative divergence; they do not prove that SOL alone corrects the spread. SOL momentum and flow distinguish this mechanism from simple SOL reversal.
 
-The parent order is assumed to exist already: the forecast decides how quickly to fill it, not whether to buy or sell. At each minute, divide the remaining coin quantity by the number of execution opportunities left to obtain the neutral child quantity. TWAP uses this quantity without a signal adjustment.
+\subsection{Input distributions, scaling and data requirements}
+The SOL/BTC input survey shows heavy tails, especially in smoothed returns (Appendix A). Residual gaps also contain outliers. Bounded flow variables have different units and scales from returns. Log volatility compresses its positive underlying scale. Within each training window, every feature is centered, divided by its training standard deviation and capped at $\pm5$ standard deviations. Volatility-scaled training outcomes are capped at $\pm5$; evaluation outcomes are not capped. Clipping limits extreme observations' influence but does not remove tail risk.
 
-For example, suppose the parent order is to buy \$10,000 of SOL over 30 minutes. Initially, the neutral child is one-thirtieth of the total SOL quantity, worth approximately \$333 at the arrival price. A predicted BTC-hedged return of $+0.25$ bps gives a multiplier of $1+0.25=1.25$, so the first child buys approximately \$417 worth. A forecast of $-0.25$ bps gives a multiplier of $0.75$, or approximately \$250 worth. The actual calculation uses coin quantities; these dollar amounts illustrate the first decision at the arrival price.
+\begin{samepage}
+As a scale reference, the first model fit records training standard deviations of approximately 2.56 bps for BTC momentum, 54.58 bps for the 15-minute gap, 108.24 bps for the 60-minute gap and 10.33 bps for SOL momentum. Flow standard deviations are 0.118 for SOL flow and 0.181 for relative flow; log-volatility standard deviation is 0.206. These are first-window summaries, not full-year distribution summaries or evidence of stable distributions. Scaling is re-estimated at every refit.\par
+\end{samepage}
 
-The multiplier is bounded between 0.5 and 1.5. For a sell, reverse the forecast's sign: a positive forecast encourages waiting, while a negative forecast accelerates selling. Recalculate the neutral quantity and forecast adjustment every minute from what remains. No child exceeds the remaining quantity, and the final child fills everything left to guarantee completion. These are simulated fills at the next minute's ask for buys or bid for sells.
+The reproduced input survey contains histograms, quantiles and distribution summaries for 85,067 common-sample observations before evaluation, covering November--December 2023. Appendix A reports the seven model inputs. BTC and SOL momentum have excess kurtosis of 109.44 and 85.19, respectively, while flow measures are more symmetric and less heavy-tailed. These checks describe the initial sample; they do not establish full-year stability.
 
-Both schedules open a BTC hedge at arrival, with signed notional equal to side times arrival beta times target arrival notional. For positive beta, this means long BTC while waiting to buy and short BTC while waiting to sell. Beta is frozen for the order, and each target fill closes the corresponding fraction of the hedge. Bid/ask fills and 5 bps transaction fees apply to both legs. Market impact and funding are omitted.
+The common evaluation sample requires all seven inputs and valid one-minute-lagged raw SOL book imbalance. Valid book data are required even when book imbalance is not a model input. Future outcomes are required for fitting and scoring, but not for producing forecasts. All feature comparisons use the same sample.
 
-\subsection{How we compare the iterations}
-For each order, net hedged implementation shortfall is the side-adjusted target fill cost relative to arrival mid-price, plus target fees, minus net BTC hedge P\&L normalized by target arrival notional. Hedge P\&L includes its trading costs. Improvement equals TWAP's net shortfall minus the signal schedule's net shortfall, so positive values favor the signal.
+\subsection{Input overlap and model-weight stability}
+The saved rank-correlation matrix before the evaluation period uses valid November--December 2023 observations. SOL momentum and SOL flow correlate 0.648; BTC and SOL momentum correlate 0.562; the two gap horizons correlate 0.435. Relative flow is negatively related to BTC momentum ($-0.315$), while BTC volatility has little rank correlation with the other inputs in that sample. The maximum absolute off-diagonal correlation is 0.648, below an initial 0.7 screening threshold in this pre-evaluation sample. This does not establish full-period stability. The gap windows overlap by construction. Ridge limits large model weights but does not eliminate overlapping information or establish each input's value; tests removing one input at a time and tracking correlation over time remain outstanding.
 
-Average order improvements within each UTC day, then compare the median daily improvement across versions. Resample whole days 1,000 times to obtain descriptive 95\% bootstrap intervals. The left plot shows these medians and intervals; the right sums daily average improvements over time. It is an execution comparison, not compounded portfolio P\&L.
-
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{images/execution-results.png}
-\caption{Median daily net improvement with 95\% day-bootstrap intervals (left); cumulative daily average improvement versus beta-hedged TWAP (right). The cumulative series is not portfolio P\&L.}\label{fig:execution}
+\includegraphics[width=\textwidth]{images/feature-diagnostics.png}
+\caption{Left: saved pre-evaluation feature correlations. Right: saved seven-feature residual-model coefficient means and standard deviations across 53 weekly refits. Error bars describe coefficient variation, not confidence intervals or significance.}
 \end{figure}
 
-\section*{Findings} Median daily improvement is $-0.0153$, $0.0574$, and $0.0481$ bps for versions 1--3. Own-return information improves forecast ranking; flow adds little consistently. All 95\% intervals include zero, and larger losses leave every cumulative curve below TWAP. This MVP does not demonstrate an execution advantage. Next, inspect late-year losses and test an own-return-only baseline. Results depend on synthetic-order assumptions; the bootstrap treats days as independent.
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Feature & Mean weight & Weight SD & Positive fits\\
+\midrule
+BTC momentum & 0.01519 & 0.00579 & 100.0\%\\
+15-minute gap & $-$0.02208 & 0.01277 & 0.0\%\\
+60-minute gap & $-$0.01508 & 0.00560 & 0.0\%\\
+SOL momentum & $-$0.01729 & 0.00653 & 1.9\%\\
+SOL flow & $-$0.01296 & 0.00497 & 1.9\%\\
+Relative flow & $-$0.01127 & 0.00744 & 7.5\%\\
+BTC volatility & 0.00468 & 0.00754 & 73.6\%\\
+\bottomrule
+\end{tabular}
+\caption{Coefficients apply to training-standardized, clipped features and a scaled target. The weights describe relationships within the full model; they do not measure isolated input importance or causation.}
+\end{table}
 
+BTC momentum is positive at every refit; both gap coefficients are negative throughout. SOL momentum and flow are mostly negative, suggesting short-run reversal after accounting for the other inputs. Relative flow is also usually negative. The volatility weight changes sign more often. The short-gap coefficient varies materially across windows despite its consistent sign. Thus the broad reversal pattern is more stable than individual effect magnitudes.
+
+\subsection{Comparing groups of inputs}
+The SOL-only baseline uses just SOL momentum and trading flow as inputs. It still predicts the same BTC-adjusted target; ``SOL-only'' describes its inputs, not an unadjusted target. A three-input model adds BTC momentum. The seven-feature model adds both residual gaps, relative flow and BTC volatility. Further candidates add raw lagged book imbalance and then standardized gap--flow and gap--volatility products. All use the same BTC-adjusted target and data sample. The two-feature SOL-only baseline is a useful matched benchmark, but it is not the strongest single input. No matched selected-model comparison establishes that the combined signal beats the strongest standalone input.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Inputs & Median daily IC & Positive-IC days & RMSE (scaled)\\
+\midrule
+SOL-only baseline & 0.02285 & 68.96\% & 2.129817\\
+Baseline + BTC momentum & 0.03425 & 76.37\% & 2.129576\\
+Seven features & 0.05218 & 81.32\% & 2.129413\\
+Seven features + book imbalance & 0.05126 & 81.59\% & 2.129417\\
+Book model + two interactions & 0.04814 & 78.57\% & 2.129394\\
+\bottomrule
+\end{tabular}
+\caption{Existing 2024 feature comparisons. The final candidate adds gap15 $\times$ SOL flow and gap15 $\times$ BTC volatility. Lower RMSE and higher IC are separate objectives.}
+\end{table}
+
+Adding BTC momentum raises the median day-by-day IC difference to 0.00889, with a seven-day block 95\% interval [0.00651, 0.01150]. Adding the remaining gap, flow and volatility inputs improves it by a further 0.01630 [0.01119, 0.02081]. The latter is a comparison of the added inputs together, not evidence that each added feature helps individually. Book imbalance's daily IC difference is near zero with an interval spanning zero. Interactions slightly reduce scaled RMSE but lower ranking performance. These development comparisons support retaining the seven-feature specification; they do not constitute an independent test.
+
+\FloatBarrier
+\section{Model and evaluation design}
+Separate SOL-only Ridge models train on trailing 60-calendar-day windows, exclude the final five minutes before each weekly fit and predict the next seven days. Ridge limits large regression weights through a penalty: alpha equals the number of training rows (per-row penalty 1.0). The model also fits a constant term (intercept). This intercept is distinct from subtracting an intercept in the residual definition. Training-only scaling/clipping applies to all matched models.
+
+The primary prediction measure is median daily rank-IC improvement over the SOL-only baseline, comparing models on the same days. Daily rank correlation (IC), its median and positive-day share summarize ranking; day-by-day squared-error differences measure return-size accuracy. Mean squared error (MSE) averages squared prediction errors. IC is the correlation between prediction ranks and outcome ranks within each day; it measures ordering, not the percentage of correct predictions. Ridge fitting minimizes squared training error plus its weight penalty, rather than directly maximizing IC or profit. A constant zero prediction provides an error benchmark, but its rank correlation is undefined. Root mean squared error (RMSE) and mean absolute error (MAE) measure typical prediction-error size and are reported on uncapped outcomes; residual-bps errors multiply scaled errors by $\sigma_e(t)\times10,000$. Adjacent five-minute outcomes overlap. Confidence intervals compare the models day by day and resample seven-day calendar blocks to retain short-run dependence; the main comparison uses 2,000 resamples and seed 42. Feature-extension intervals above are retained from the earlier saved comparison with 1,000 resamples, not recomputed here.
+
+Daily forecast reporting uses the source-file date, so the midnight-ending bar belongs to the preceding day. Trading marks use actual calendar timestamps. All headline estimates are from previously inspected development. These intervals allow for dependence across nearby days but do not account for the full sequence of input, asset and trading-rule choices.
+
+\section{Forecast results}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Metric & Seven features & SOL-only baseline & Zero\\
+\midrule
+Median daily IC & 0.052184 & 0.022854 & Undefined\\
+Positive-IC days & 81.32\% & 68.96\% & Undefined\\
+RMSE (scaled) & 2.129413 & 2.129817 & 2.130051\\
+MAE (scaled) & 1.513165 & 1.513939 & 1.514462\\
+Residual RMSE (bps) & 19.890837 & 19.896638 & 19.896842\\
+\bottomrule
+\end{tabular}
+\caption{Five-minute BTC-relative SOL forecasting on inspected 2024 development.}
+\end{table}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Daily comparison & Estimate & 95\% confidence interval\\
+\midrule
+Median IC gain vs. baseline & 0.026712 & [0.018523, 0.035978]\\
+Squared-error gain vs. baseline & 0.001726 & [$-$0.000409, 0.003545]\\
+Squared-error gain vs. zero & 0.002614 & [0.000207, 0.004916]\\
+\bottomrule
+\end{tabular}
+\caption{Models are compared on the same days. Squared error uses the volatility-scaled target. The median daily IC difference is not the difference between the two headline medians.}
+\end{table}
+Ranking improves clearly over the SOL-only baseline on this sample. Return-size accuracy improvement is much smaller: the MSE interval versus the SOL-only baseline includes zero. Median IC declines from 0.0598 in January--June to 0.0399 in July--December; positive-IC shares are 85.0\% and 77.7\%. Both halves remain positive, but predictive strength weakens. The result supports conditional relative-return predictability rather than a general claim that BTC moves predict later SOL moves.
+
+\section{Long-only SOL application}
+\subsection{Trading rules}
+The relative forecast determines SOL exposure; there is no BTC position. Define
+\[
+z(t)=\frac{\widehat y_5(t)}{\operatorname{SD}_{\mathrm{prior\ 7\ days}}(\widehat y_5)},\qquad
+w(t)=\min\!\left(1,\max\!\left(0,\frac{z(t)-3}{1.5}\right)\right).
+\]
+The standard deviation uses information only through the previous minute, requires 1,440 observations and does not subtract a trailing forecast mean. Decisions occur every five UTC minutes. A positive weight enters one minute later with quantity $100{,}000\,w(t)/m_{SOL}(entry)$, held ten minutes without overlap. Buy at observed ask, sell at bid and charge 5 bps on each actual fill notional. Invalid entries are skipped; invalid exits wait for a valid SOL quote before year-end. Paid closing and reopening at the same time is allowed. No baseline exits were delayed.
+
+The five-minute target and delayed ten-minute SOL holding return differ. The application retains broad market exposure and uses a fixed \money{100,000} maximum trade-value limit, without compounding or a model of account equity or margin requirements. Relative-target forecasts do not create a hedge. The SOL-only baseline strategy is a signal control, not a passive benchmark with comparable SOL exposure over time. Such a comparison using the same SOL exposure is not supplied, so these PnL comparisons cannot separate timing skill from benefits of long exposure in a rising market. Raw-target controls use the same trading policy and budget with separate trading schedules; they are not scored against residual labels.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & Relative model & Relative baseline & Raw model & Raw baseline\\
+\midrule
+Trades & 233 & 110 & 628 & 593\\
+Profit before costs (\$) & 24,278.35 & 14,327.29 & 48,266.10 & 28,829.02\\
+Spreads (\$) & 655.78 & 340.31 & 988.18 & 860.22\\
+Fees (\$) & 9,215.88 & 3,707.95 & 21,486.14 & 17,386.88\\
+Net profit (\$) & \textbf{14,406.70} & 10,279.03 & 25,791.78 & 10,581.92\\
+Jan--Jun net (\$) & 6,647.37 & 11,117.71 & 12,890.94 & 10,872.26\\
+Jul--Dec net (\$) & 7,759.33 & $-$838.68 & 12,900.84 & $-$290.34\\
+Largest daily decline (\$) & 8,146.90 & 2,076.55 & 9,302.29 & 5,500.92\\
+\bottomrule
+\end{tabular}
+\caption{Unhedged long-only SOL application. ``Baseline'' uses SOL momentum and flow. The largest decline is the peak-to-trough drop in cumulative daily profit. Cash has zero PnL.}
+\end{table}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/relative-return-results.png}
+\caption{Cumulative unhedged net PnL by forecast application (left) and rolling 30-day median daily IC for relative-target models (right).}
+\end{figure}
+
+A live implementation would require synchronized SOL/BTC minute quotes and trade-flow bars, the same carryover and missing-data controls, trailing beta and volatility state, scheduled model refits and position monitoring. This is a deployment concept; no live trading or executable-fill validation is reported.
+
+\subsection{Uncertainty, large winners and costs}
+The relative seven-feature strategy earns \money{14,406.70} net with positive PnL in both halves. Its mean daily advantage over the SOL-only baseline is \money{11.28}, with a 95\% confidence interval [$-$\money{43.65}, \money{74.35}]; mean daily PnL versus cash is \money{39.36} [$-$\money{25.05}, \money{140.25}]. Neither establishes reliable incremental trading profit. The five largest winners contribute \money{19,912.78}; excluding them leaves $-$\money{5,506.08}. This sensitivity identifies concentration, not an unbiased estimate after deleting winners. Worst daily marked loss is \money{3,846.85}.
+
+Adding 0.5/1/2 bps per transaction leaves \money{13,485.11}/\money{12,563.53}/\money{10,720.35} net. Funding, nonlinear impact, margin, liquidation and capital depletion are omitted. Daily drawdown may understate intraday losses. Minute quotes are approximate taker assumptions, not verified fill prices.
+
+\subsection{Testing more frequent trading}
+Entry cutoffs 3.0, 2.5 and 2.0 test whether more frequent trading reduces winner dependence. Original sizing above 3 is preserved; newly eligible scores below 3 receive one-third positions, while weight at exactly 3 stays zero. This discontinuous rule is unchanged across comparisons. Each cutoff gets its own trading schedule, allowing earlier trades to replace later baseline trades.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Seven-feature application & Cutoff 3.0 & Cutoff 2.5 & Cutoff 2.0\\
+\midrule
+Trades & 233 & 549 & 1,302\\
+Profit before costs (\$) & 24,278.35 & 26,268.50 & 26,062.41\\
+Net profit (\$) & 14,406.70 & 5,561.08 & $-$19,858.86\\
+Largest daily decline (\$) & 8,146.90 & 9,282.03 & 21,606.23\\
+Net without top five (\$) & $-$5,506.08 & $-$14,351.70 & $-$39,645.18\\
+\bottomrule
+\end{tabular}
+\caption{More frequent trading increases costs without enough profit before costs and increases dependence on a few winners.}
+\end{table}
+At threshold 2.5, 335 trades in the 2.5--3 band earn \money{1,555.83} gross but lose \money{9,917.10} after costs. Threshold 2 displaces 45 baseline trades worth \money{4,998.38} net. Compared with cutoff 3, both lower cutoffs have negative 95\% confidence intervals for their daily profit differences: [$-$\money{44.02}, $-$\money{6.45}] and [$-$\money{137.87}, $-$\money{56.85}]. The baseline threshold remains 3; these results concern the specified policies, not every way to trade more frequently.
+
+\section{Conclusion and limitations}
+BTC-related inputs improve the ranking of SOL's BTC-adjusted returns beyond the SOL-only baseline on inspected 2024 data. Model weights suggest short-run gap reversal; group comparisons favor seven inputs over the richer alternatives tested. Return-size accuracy gains are small, and these comparisons do not identify each input's value.
+
+The long-only strategy earns modeled profit in both halves of 2024 but remains unhedged, dependent on a few winners and statistically uncertain. Confidence intervals do not account for repeated research choices. Outstanding checks include full-period input stability, the strongest single-input baseline, a passive comparison with similar SOL exposure, input-removal tests, funding costs and source quotes for the largest trades. Independent testing under a fixed specification remains necessary. The results do not establish market-independent profit or causal BTC leadership.
+
+\section*{Reproducibility}
+The four notebooks in \path{python/notebooks/presentation/} reproduce the forecast and trading results from market data. Settings are in \path{config/presentation.yaml}; run records include configuration and source hashes.
+
+\clearpage
+\appendix
+\small
+\section{SOL/BTC input distributions}
+The pre-evaluation survey uses 85,067 November--December 2023 observations with all seven inputs and valid lagged SOL book data. These are raw inputs before training-window scaling and caps. Return inputs are shown in basis points; flow is dimensionless. Skewness measures asymmetry, and excess kurtosis measures tail weight relative to a normal distribution, whose excess kurtosis is zero.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Input & Mean & Std. dev. & Skewness & Excess kurtosis\\
+\midrule
+BTC momentum (bps) & 0.000 & 2.557 & -1.277 & 109.439\\
+15-minute gap (bps) & 1.124 & 54.617 & 0.514 & 6.854\\
+60-minute gap (bps) & 4.456 & 108.423 & 0.601 & 4.391\\
+SOL momentum (bps) & 0.111 & 10.345 & -1.664 & 85.195\\
+SOL flow (ratio) & -0.008 & 0.118 & -0.012 & -0.069\\
+Relative flow (ratio) & 0.002 & 0.181 & 0.026 & 0.284\\
+Log BTC volatility (log scale) & -7.438 & 0.206 & 0.418 & -0.504\\
+\bottomrule
+\end{tabular}
+\caption{Distribution summaries for the seven SOL/BTC model inputs.}
+\end{table}
+
+Momentum inputs contain large outliers; the residual gaps are also heavy-tailed. SOL and relative flow are closer to symmetric, with excess kurtosis near zero in this sample. Expected flow bounds remain $[-1,1]$ and $[-2,2]$, respectively. Log BTC volatility compresses the underlying positive volatility measure. Histograms and quantiles are available in the first reproduction notebook. These summaries support robust scaling and caps, but do not establish price-data validity, stationarity or independent predictive value.
 \end{document}

@@ -1,5 +1,7 @@
 # Data
 
+> **Current use (2026-11-30):** the minute archive supports five-minute BTC-relative SOL prediction and a secondary unhedged long-only SOL PnL illustration. The source bars are one-minute; the selected forecast horizon is five minutes. SOL quotes supply approximate ask/bid fills, not intraminute execution, queue or TWAP validation. Preserve the historical audit below. Protected 2025 and reserved ticks are not opened by this update; see [EVALUATION.md](EVALUATION.md) and [the tick plan](../reports/tick-study/README.md).
+
 **No market data is ever committed.** The repo is public and the course data is not ours to redistribute. `data/` is gitignored except for its README.
 
 This is the data chapter for Milestone 1 (step 2 of the plan). Numbers marked _TBD_ are filled in from the actual files, not from memory.
@@ -76,7 +78,7 @@ Ranked by how much they could bias a BTC-leads-alts forecast at 1-5 min.
 1. **Level1 staleness is mostly not simultaneous across names.** On the minutes where all 5 names have a level1 row (1,524,960), 16,929 have at least one name stale (1.1%). In only 1,508 of those (8.9%) are all 5 stale; in the other 91.1% a subset is stale while the rest are live. A stale alt next to a live BTC is a fake zero return followed by a catch-up bar, which looks like a lead or a lag. The first live bar after a stale run is 2-3x the normal size (BTC median |ret| 8.3 bps vs 2.7; SOL 14.5 vs 5.9).
 2. **It is concentrated in 2024-25 and in whole-day outages**, which matters because 2024 is the walk-forward and 2025 the holdout. Examples: SOL 2024-07-04 and 2024-07-16; BTC 2024-04-25; DOGE 2025-01-16; BTC, ETH, DOGE all day 2025-01-27 (`carryover == -1`, NaN prices); several names 2025-03-15. 2023 has 59-118 stale level1 bars per name.
 3. **Measured effect on correlations is small in aggregate.** Masking stale bars moves the contemporaneous BTC-alt 1-min correlation by 0.002 to 0.006 (e.g. SOL 0.6653 -> 0.6709) and the one-bar lead and lag correlations by less than 0.0005. Mask anyway: the effect is concentrated in a few days, and daily metrics see those days.
-4. **When level1 is stale, trade and book are almost always live.** 99% of level1 stale minutes have a live trade bar (`trade_count > 0`) and a live book row in the same minute, for every name. That points to a gap in the level1 recording, not a market halt. Whether the target uses trade or book prices on those bars is an open decision (D12 in the plan).
+4. **When level1 is stale, trade and book are almost always live.** 99% of level1 stale minutes have a live trade bar (`trade_count > 0`) and a live book row in the same minute, for every name. That points to a gap in the level1 recording, not a market halt. The selected model retains the existing D12 choice: mask stale/post-stale returns rather than replacing them with trade or book prices.
 5. **`carryover` does not mean the same thing in each dataset.**
    - level1 `>= 1`: `close_mid`, `close_bid`, `close_ask` identical to the previous row and `tick_count == 0`, in 100% of rows. level1 `== -1`: mid, bid/ask, sizes, spread and volatility fields are all NaN; `ts_end`, `bin_id`, `tick_count` (0) are present.
    - trade `>= 1`: `trade_count == 0` in 100%. For BTC, ETH, SOL `close_price` repeats. For XRP and DOGE it is NaN in 85-88% of stale rows (the 2024-11-30 runs of 1,356 and 1,266 bars), so a naive diff gives NaN there, not zero.
@@ -90,7 +92,7 @@ Not checked: whether fields other than mid, bid/ask and `tick_count` are carried
 
 ## 2. Hank's tick capture (slot, to wire up)
 
-Hank has been recording tick data for the last 3-4 weeks. Details are not known yet; fill this in with him.
+Earlier notes described 3–4 weeks of recording; a later report described approximately five weeks / 32 GB compressed. Exact capture details remain unverified. The capture is reserved, optional and not required for the selected presentation.
 
 | Field | Value |
 |---|---|
@@ -102,7 +104,7 @@ Hank has been recording tick data for the last 3-4 weeks. Details are not known 
 | File format and where it is stored | _TBD_ |
 | Known gaps / reconnects | _TBD_ |
 
-The q tables it would load into are sketched in `docs/ARCHITECTURE.md` (`trade`, `quote`). Adjust the schema to the files once we see them.
+Future `trade`/`quote` schemas must follow the actual capture fields. Tick loading, aggregation and tick-specific access enforcement remain deferred; document compatibility without inspecting reserved predictive performance.
 
 ## 3. Outside data (decision D5)
 
