@@ -1,0 +1,502 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{graphicx,amsmath,booktabs,array,tabularx,float,placeins}
+\usepackage{xcolor,xurl,caption}
+\usepackage[hidelinks]{hyperref}
+\definecolor{hexblue}{HTML}{183A56}
+\hypersetup{pdftitle={BTC-Relative Return Forecasting in Solana},pdfauthor={Ethan Tait and Hank Rugg}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.13}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.85}
+\captionsetup{font=small,labelfont=bf}
+\newcommand{\money}[1]{\$#1}
+\title{\color{hexblue}BTC-Relative Return Forecasting in Solana\\[3pt]
+\large Predictive Information and the Limits of a Long-Only Trading Rule}
+\author{Ethan Tait and Hank Rugg\\
+\small HEX Research, Fordham MSQF\\
+\small Blockchain, Cryptocurrency and Algorithmic Trading}
+\date{December 14, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Bitcoin-related features help rank Solana's future BTC-adjusted returns, but the trading rule built from those forecasts loses money in the later test. We fit a seven-feature Ridge model using 60 days of history and update it weekly. In inspected 2024 development data, its median daily rank correlation is 0.0522, versus 0.0229 for a baseline using only SOL momentum and trading flow. An unhedged long-only SOL application earns \money{14,406.70} after modeled costs. In the extended December 2025--October 2026 test, the model retains its ranking advantage: 0.0614 versus 0.0294. Yet the application loses \money{16,175.41}, with annualized daily Sharpe $-2.87$ and daily marked drawdown of \money{16,628.98}. A shorter test retaining the original data filter also loses money. The results support incremental information about relative returns, while showing that better forecast rankings do not establish a profitable standalone strategy.
+\end{abstract}
+
+\section{Research question}
+Does information from Bitcoin improve forecasts of Solana's future return after adjusting for its usual sensitivity to BTC? We compare a seven-feature model with a two-feature baseline that uses only SOL's own momentum and trading flow. Both models predict the same outcome, use the same observations and follow the same training schedule. The comparison measures the value of adding BTC-related information to a simple SOL signal.
+
+The project separates two questions. The \emph{forecasting question} is whether the model ranks future BTC-adjusted SOL returns better than the baseline. The \emph{trading question} is whether buying SOL when that forecast is sufficiently positive earns money after costs. The first concerns a relative-return prediction; the second concerns an actual position in SOL alone. They require separate evidence.
+
+The main finding is consistent across the development and later evaluation periods: the seven-feature model improves forecast ranking. The favorable development trading result does not persist. In the extended later sample, gross trading profit is \money{6,726.71}, while modeled spreads and fees total \money{22,902.12}. This gap explains why the report treats predictive information and profitability as distinct conclusions.\cite{development,holdout}
+
+The original execution-timing proposal evolved into this forecasting study. One-minute data support historical signal research and approximate bid/ask accounting, but cannot establish intraminute event order, queue position or actual fills. The project therefore evaluates a long-only application rather than a validated live execution algorithm.
+
+\section{Data and evaluation periods}
+We use Binance USD-M perpetual futures, SOLUSDT and BTCUSDT. One-minute best-quote bars provide mid-prices and bid/ask quotes; trade bars provide buy and sell volumes. Book snapshots support the original sample filter and a comparison that adds book imbalance.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{0.19\textwidth}p{0.24\textwidth}X@{}}
+\toprule
+Sample & Evaluation dates & Purpose\\
+\midrule
+Development & Jan.\ 1--Dec.\ 31, 2024 & Model and trading-rule development. This year was repeatedly inspected.\\
+Original-rule holdout & Dec.\ 1, 2025--July 15, 2026 & Later evaluation retaining the original book-data filter.\\
+Extended holdout & Dec.\ 1, 2025--Oct.\ 30, 2026 & Secondary evaluation removing the unused book-data filter.\\
+\bottomrule
+\end{tabularx}
+\caption{Evaluation periods. November--December 2023 supplies initial development history; September--November 2025 supplies initial history for the later tests. The two holdout samples overlap.}
+\label{tab:periods}
+\end{table}
+
+The book-data distinction matters. The original research required valid lagged SOL book imbalance so that different feature sets could be compared on identical observations. The selected seven-feature model does not use that variable, but the filter was retained. Because book coverage ends on July 15, 2026, the original-rule holdout ends there. Removing the filter permits the extended evaluation through October 30.\cite{holdoutmethods}
+
+We report both samples. The original-rule result preserves the selected eligibility rule; the extended result uses the inputs the model actually needs. Removing the filter changes training observations as well as forecast availability. The extended result is therefore a disclosed secondary analysis, not simply the original strategy continued for several months. The two tests are not independent replications.
+
+\subsection{Preventing artificial lead--lag patterns}
+Both instruments are placed on a common minute grid before returns or lags are calculated. A stale price can otherwise create a false lead--lag pattern: if SOL is recorded as unchanged while BTC moves, the next valid SOL quote can appear to catch up.
+
+We exclude stale price bars and the following return, which can span the recording gap. Missing prices and returns are not forward-filled. Book snapshots are shifted one minute because they occur just after their labeled minute end. Joins use the UTC timestamp rather than the within-file bin number. Appendix~\ref{app:timing} gives the timestamp and reporting conventions.\cite{data}
+
+\section{What the model predicts}
+\subsection{SOL return after adjusting for BTC}
+The model predicts the part of SOL's five-minute return left after adjusting for estimated BTC exposure. For minute-end mid-price $m_j(t)$, define
+\begin{align*}
+r_j(t)&=\log m_j(t)-\log m_j(t-1),\\
+e(t)&=r_{\mathrm{SOL}}(t)-\beta(t)r_{\mathrm{BTC}}(t),\\
+y_5(t)&=\frac{\sum_{k=1}^{5}e(t+k)}{\sigma_e(t)}.
+\end{align*}
+Here $\beta(t)$ is SOL's estimated return sensitivity to BTC, $e(t)$ is its BTC-adjusted return (the residual), and $\sigma_e(t)$ measures recent residual volatility. The five-minute residual sum is divided by that volatility so that outcomes are expressed on a comparable risk scale.
+
+For a hypothetical one-minute example, suppose $\beta=1.5$, BTC rises 0.4\% and SOL rises 0.7\%. The BTC component is approximately $1.5\times0.4\%=0.6\%$, leaving a residual of $+0.1\%$. A positive residual means SOL outperformed its estimated BTC exposure; it does not necessarily mean SOL rose. SOL can outperform while falling if BTC falls sufficiently more.
+
+Beta is a seven-day rolling ordinary-least-squares return slope, shifted one minute so that it uses information through $t-1$. Residual volatility uses exponentially weighted squared residuals available through $t$. Each future residual in the label uses its own lagged beta. We subtract no regression intercept from the residual and require all five future residuals for a valid label.\cite{methods}
+
+This is a forecast target, not a traded hedge. The application described below buys SOL without taking a BTC position.
+
+\subsection{The seven features and the baseline}
+Let $E_s(x)$ denote an exponentially weighted moving average (EMA) with span $s$ and smoothing coefficient $2/(s+1)$. Define smoothed trade imbalance as
+\[
+F_j(t)=E_5\left(
+\frac{V_{\mathrm{buy},j}(t)-V_{\mathrm{sell},j}(t)}
+{V_{\mathrm{buy},j}(t)+V_{\mathrm{sell},j}(t)}
+\right).
+\]
+The imbalance is missing when the volume denominator is zero. All features use information available by the forecast time.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{0.20\textwidth}p{0.34\textwidth}X@{}}
+\toprule
+Feature & Definition & Information represented\\
+\midrule
+BTC momentum & $E_3(r_{\mathrm{BTC}})-E_{15}(r_{\mathrm{BTC}})$ & BTC's recent movement relative to its slower trend.\\
+15-minute gap & $\sum_{k=0}^{14}e(t-k)$ & SOL's recent BTC-adjusted divergence.\\
+60-minute gap & $\sum_{k=0}^{59}e(t-k)$ & The same divergence over a longer window.\\
+SOL momentum & $E_3(r_{\mathrm{SOL}})$ & SOL's own recent price movement.\\
+SOL flow & $F_{\mathrm{SOL}}$ & SOL buying versus selling pressure.\\
+Relative flow & $F_{\mathrm{SOL}}-F_{\mathrm{BTC}}$ & SOL trading pressure relative to BTC.\\
+BTC volatility & $\log\sqrt{\operatorname{EWMA}(r_{\mathrm{BTC}}^2)}$ & Recent BTC return variability.\\
+\bottomrule
+\end{tabularx}
+\caption{The selected seven inputs. Momentum and gap features are log returns; flow variables are dimensionless. One basis point (bp) equals 0.01\%.\cite{methods}}
+\label{tab:features}
+\end{table}
+
+The SOL-only baseline uses two rows from Table~\ref{tab:features}: SOL momentum and SOL flow. It predicts the same BTC-adjusted target as the full model. Thus SOL-only refers to its predictor inputs, not its target or its traded position.
+
+The relative-gap features test whether recent SOL outperformance or underperformance tends to reverse. BTC momentum, relative flow and volatility provide additional context. Their usefulness is assessed through matched model comparisons, rather than assuming that every BTC move predicts a delayed SOL move.
+
+\section{How forecasts are fitted and assessed}
+\subsection{A 60-day window, updated weekly}
+At the start of each test week, the model trains on the preceding 60 calendar days. Decisions within the final five minutes before the test starts are excluded so that their five-minute outcomes do not overlap the test period. For a test start $T$, training decisions satisfy
+\[
+T-60\text{ days}\leq t<T-5\text{ minutes}.
+\]
+For example, the January 1, 2024 fit uses eligible decisions from November 2 through December 31 at 23:54. The next fit shifts the training window forward seven days.
+
+Within each training window, features are centered, divided by their training standard deviations and clipped at $\pm5$. The scaled training target is also clipped at $\pm5$; evaluation outcomes are left unclipped. The resulting transformations and fitted coefficients remain fixed for the next seven-day test block. Completed test observations can enter later training windows once their outcomes are known.
+
+The estimator is Ridge regression: a linear model that penalizes large coefficients. With $n$ training rows, standardized inputs $x_i$, clipped targets $\widetilde y_i$, intercept $a$ and coefficient vector $b$, the objective is
+\[
+\min_{a,b}\left\{\frac{1}{n}\sum_{i=1}^{n}
+(\widetilde y_i-a-x_i^\top b)^2+\|b\|_2^2\right\}.
+\]
+The implementation sets its penalty parameter to $\alpha=n$. It fits an intercept for the prediction model; this is separate from the residual definition, where no intercept is subtracted.\cite{methods}
+
+Each forecast uses only earlier training data. However, the full 2024 year remains development data because repeated inspection informed model and trading-rule choices. In the later tests, the seven inputs, penalty, windows and trading settings remain fixed while coefficients continue to update weekly.
+
+\subsection{Ranking, magnitude accuracy and uncertainty}
+The primary forecast measure is the daily information coefficient (IC): the Spearman rank correlation between forecasts and realized targets within a day. We report the median daily IC and the share of defined days with positive IC. Higher IC means better ordering of outcomes; it is not a hit rate or a return estimate.
+
+Root mean squared error (RMSE) and mean absolute error (MAE) measure prediction-error size. Mean squared error (MSE) averages squared errors; a positive MSE reduction means the model has lower daily squared error than its baseline. A zero forecast provides an error benchmark, although its rank correlation is undefined. Errors are evaluated against unclipped labels. Residual errors in basis points convert scaled errors back using decision-time residual volatility.
+
+For model comparisons, we pair daily results and resample seven-day calendar blocks because adjacent five-minute labels overlap and daily results can be dependent. Main intervals use 2,000 resamples and seed 42. The paired IC gain is the median of daily full-model-minus-baseline IC differences; it need not equal the difference between the two reported median ICs. These intervals account for nearby-day dependence, but not the full sequence of research choices.
+
+\section{Development forecast results}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Metric & Seven features & SOL-only baseline & Zero forecast\\
+\midrule
+Median daily IC & 0.052184 & 0.022854 & Undefined\\
+Positive-IC days & 81.32\% & 68.96\% & Undefined\\
+Scaled RMSE & 2.129413 & 2.129817 & 2.130051\\
+Scaled MAE & 1.513165 & 1.513939 & 1.514462\\
+Residual RMSE (bps) & 19.890837 & 19.896638 & 19.896842\\
+\bottomrule
+\end{tabular}
+\caption{2024 forecast accuracy on 515,024 matched observations and 364 days with defined IC.\cite{development}}
+\label{tab:devforecast}
+\end{table}
+
+The full model ranks outcomes better than the baseline. Its paired median daily IC gain is 0.026712, with a 95\% block interval [0.018523, 0.035978]. Improvement in forecast size is less convincing: mean daily scaled MSE reduction versus the baseline is 0.001726, with interval [$-0.000409$, 0.003545]. That interval includes zero. The corresponding MSE reduction versus the zero forecast is 0.002614 [0.000207, 0.004916].
+
+Feature comparisons help explain the selected model. Adding BTC momentum to the two SOL inputs raises median daily IC to 0.03425; adding the remaining gap, flow and volatility inputs raises it to 0.05218. Adding book imbalance does not improve ranking, and adding two interaction terms lowers IC despite slightly improving RMSE. We retain the seven-feature model. Appendix~\ref{app:features} gives the full comparison, input distributions and coefficient diagnostics.
+
+These results establish improvement over the matched two-feature baseline. They do not identify each added feature's separate value or establish that the selected model beats every standalone predictor.
+
+\section{Using the forecast to buy SOL}
+\subsection{The trading rule}
+The application uses a sufficiently positive relative forecast to buy SOL, then exits after a fixed holding period. There is no BTC position. First, divide the forecast by its trailing standard deviation:
+\[
+z(t)=\frac{\widehat y_5(t)}
+{\operatorname{SD}_{\mathrm{prior}\ 7d}(\widehat y_5)},
+\qquad
+w(t)=\min\left(1,\max\left(0,\frac{z(t)-3}{1.5}\right)\right).
+\]
+The standard deviation uses data through the previous minute and requires 1,440 forecast observations. This scaling does not subtract a trailing mean, so the score is not a conventional centered z-score.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{0.24\textwidth}X@{}}
+\toprule
+Decision & Selected rule\\
+\midrule
+When to check & Every five minutes on the UTC grid, with no open position.\\
+When to trade & Buy only when score $z>3$. Enter one minute after the decision.\\
+How much to buy & Target SOL mid-based notional is $\money{100,000}\times w(t)$. A score of 3.75 gives a \money{50,000} position; 4.5 or above reaches the \money{100,000} cap.\\
+When to exit & Ten minutes after entry; quantity stays fixed during the trade.\\
+Fill and fee assumptions & Buy at observed ask, sell at observed bid and pay 5 bps on each actual fill notional.\\
+Portfolio convention & One position at a time; a fixed notional budget without compounding.\\
+\bottomrule
+\end{tabularx}
+\caption{Trading settings selected on development and retained in the later tests. Invalid-quote handling is described in Appendix~\ref{app:timing}.\cite{methods}}
+\label{tab:rules}
+\end{table}
+
+Gross P\&L is quantity times the entry-to-exit mid-price change. Spread cost is the entry ask-minus-mid plus the exit mid-minus-bid, multiplied by quantity. Fees equal 0.0005 times the sum of actual entry and exit fill notionals. Net P\&L equals gross P\&L less spreads and fees.
+
+The forecast and trade have different payoffs. The target covers the next five minutes of BTC-adjusted returns; the application enters one minute later and earns the following ten minutes of unhedged SOL price movement. A correctly ranked relative forecast can therefore accompany a losing trade.
+
+\subsection{Positive development P\&L, with substantial uncertainty}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Metric & Seven-feature signal & SOL-only baseline\\
+\midrule
+Trades & 233 & 110\\
+Gross P\&L & \money{24,278.35} & \money{14,327.29}\\
+Spread cost & \money{655.78} & \money{340.31}\\
+Fees & \money{9,215.88} & \money{3,707.95}\\
+Net P\&L & \money{14,406.70} & \money{10,279.03}\\
+January--June net & \money{6,647.37} & \money{11,117.71}\\
+July--December net & \money{7,759.33} & $-$\money{838.68}\\
+Annualized daily net Sharpe & 1.14 & 1.56\\
+Maximum daily marked drawdown & \money{8,146.90} & \money{2,076.55}\\
+\bottomrule
+\end{tabular}
+\caption{2024 long-only SOL applications, each with its own trade schedule. The reference notional budget is \money{100,000}.\cite{development,holdout}}
+\label{tab:devpnl}
+\end{table}
+
+The full model earns more development dollars than the baseline, but has lower Sharpe and larger drawdown. Its mean daily P\&L advantage is \money{11.28}, with a 95\% block interval [$-$\money{43.65}, \money{74.35}]. Mean daily P\&L versus cash is \money{39.36} [$-$\money{25.05}, \money{140.25}]. Both intervals include zero.
+
+Profit is also concentrated. The five best trades contribute \money{19,912.78}; excluding them leaves $-$\money{5,506.08}. Removing winners is a sensitivity check, not an unbiased alternative profit estimate. It shows how much the development outcome depends on a few large trades.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/development_net_pnl.pdf}
+\caption{Cumulative daily net P\&L after modeled spreads and fees, January 1--December 31, 2024. Endpoint labels are rounded to the nearest dollar. The two signals create different exposure paths.\cite{development}}
+\label{fig:devpnl}
+\end{figure}
+
+Sharpe is $\sqrt{365}$ times mean daily marked-to-market net P\&L divided by its sample standard deviation, assuming a zero risk-free rate. All 366 calendar days are included. Dividing daily P\&L by the fixed \money{100,000} reference gives the same ratio. Maximum drawdown is the largest peak-to-trough decline in cumulative daily net P\&L, including the starting zero-profit level. The model's development drawdown equals 8.15\% of the reference budget; intraday losses can be larger.
+
+Lower entry thresholds were also tested on development. They admitted more trades without enough additional gross profit to cover costs: net P\&L fell to \money{5,561.08} at threshold 2.5 and $-$\money{19,858.86} at threshold 2.0. The threshold-3 rule was retained. Appendix~\ref{app:sensitivity} reports this comparison and the slippage stresses.
+
+\FloatBarrier
+\section{What happened in the later tests}
+The later evaluations retain the seven inputs, model settings and trading policy. Weekly coefficient updates continue, but no new entry-threshold search is performed. Table~\ref{tab:holdoutforecast} shows that the ranking advantage persists under both sample rules.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Metric & 2024 development & Original-rule holdout & Extended holdout\\
+\midrule
+Days with defined IC & 364 & 226 & 333\\
+Model median daily IC & 0.05218 & 0.06398 & 0.06140\\
+Baseline median daily IC & 0.02285 & 0.03220 & 0.02941\\
+Model positive-IC days & 81.32\% & 88.05\% & 86.79\%\\
+Paired median daily IC gain & 0.02671 & 0.02888 & 0.03130\\
+IC-gain 95\% interval & [0.0185, 0.0360] & [0.0201, 0.0432] & [0.0245, 0.0418]\\
+Model scaled RMSE & 2.129413 & 2.149255 & 2.155387\\
+Baseline scaled RMSE & 2.129817 & 2.150659 & 2.156649\\
+\bottomrule
+\end{tabular}
+\caption{Forecast quality across evaluation periods. The later samples are defined in Table~\ref{tab:periods} and overlap.\cite{development,holdout}}
+\label{tab:holdoutforecast}
+\end{table}
+
+In the extended holdout, paired median daily IC gain is 0.03130 [0.02448, 0.04180]. Magnitude accuracy also improves modestly: mean daily scaled MSE reduction versus the baseline is 0.004824 [0.002472, 0.006705]. Under the original sample rule it is 0.005146 [0.001795, 0.007966]. Unlike the development MSE comparison, both later intervals exclude zero, although the absolute changes in RMSE remain small.
+
+\subsection{The trading rule loses under both sample rules}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Metric & 2024 development & Original-rule holdout & Extended holdout\\
+\midrule
+Calendar days & 366 & 227 & 334\\
+Trades & 233 & 269 & 468\\
+Gross P\&L & \money{24,278.35} & $-$\money{959.40} & \money{6,726.71}\\
+Spread cost & \money{655.78} & \money{1,330.46} & \money{2,316.95}\\
+Fees & \money{9,215.88} & \money{11,151.88} & \money{20,585.18}\\
+Net P\&L & \money{14,406.70} & $-$\money{13,441.74} & $-$\money{16,175.41}\\
+Annualized daily net Sharpe & 1.14 & $-3.32$ & $-2.87$\\
+Maximum daily marked drawdown & \money{8,146.90} & \money{13,664.45} & \money{16,628.98}\\
+Drawdown / reference budget & 8.15\% & 13.66\% & 16.63\%\\
+Baseline net P\&L & \money{10,279.03} & $-$\money{23,173.14} & $-$\money{29,452.54}\\
+\bottomrule
+\end{tabular}
+\caption{Selected-model trading results. Baseline uses only SOL momentum and flow. Risk statistics use the same daily conventions throughout; rounded cost components can differ from the net total by one cent.\cite{development,holdout}}
+\label{tab:holdoutpnl}
+\end{table}
+
+For the extended holdout, the cost reconciliation is
+\[
+\underbrace{\money{6,726.71}}_{\text{gross profit}}
+-\underbrace{\money{2,316.95}}_{\text{spreads}}
+-\underbrace{\money{20,585.18}}_{\text{fees}}
+\approx\underbrace{-\money{16,175.41}}_{\text{net loss}}.
+\]
+Costs exceed gross profit. Under the original sample rule, gross P\&L is already slightly negative, so lower fees alone would not make that sample profitable.
+
+The full signal loses less than the baseline, but that is weaker evidence than demonstrating positive profit. In the extended sample, the mean daily advantage over the baseline is \money{39.75}, with interval [$-$\money{3.35}, \money{92.01}], which includes zero. Against cash, mean daily net P\&L is $-$\money{48.43}, with interval [$-$\money{81.61}, $-$\money{11.26}]. The original-rule interval versus cash is also entirely negative. The later results therefore provide evidence against positive net profitability for the tested policy.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/holdout_performance.pdf}
+\caption{Extended holdout, December 1, 2025--October 30, 2026. Top: cumulative net P\&L, with endpoints rounded to dollars. Bottom: trailing 30-calendar-day median daily IC, requiring 20 defined daily values. Forecast ranking remains positive while net trading P\&L declines.\cite{holdout}}
+\label{fig:holdout}
+\end{figure}
+
+\section{Why improved ranking did not establish profitability}
+Three distinctions are central to interpreting the results.
+
+First, \emph{relative-return prediction and SOL trading have different exposures}. The target adjusts for BTC, but the position is long SOL alone. A correct relative forecast can accompany a falling SOL price. The strategy retains broad crypto exposure, and its P\&L is not market-neutral alpha.
+
+Second, \emph{the evaluation horizon and the trade differ}. The model ranks five-minute outcomes at scored minute observations. The policy trades only selected positive scores every five minutes, enters with a delay, and holds for ten minutes. Better rankings across the full sample do not guarantee profitable entries in this small subset.
+
+Third, \emph{a gross opportunity must exceed trading costs}. In the extended holdout, positive gross P\&L is too small to cover spreads and fees. The original-rule test also fails before costs. These design and accounting differences explain how predictive information can coexist with losses; the study does not separately attribute each realized loss to a specific mechanism.
+
+There are further limits. Repeated inspection of 2024 creates selection risk that the block intervals do not remove. The extended holdout changes eligibility after the book-coverage issue was identified, so it remains a secondary analysis. The baseline has a different exposure path, and no exposure-matched passive comparison establishes market-independent profit.
+
+Minute quotes approximate fills without modeling latency, available depth, queue position, market impact, funding, margin, liquidation or capital depletion. The 5-bp fee is a study assumption. Daily marks can miss intraday drawdown, and the fixed notional reference is not a compounded investment account. Accounting parity alone does not validate the source quotes behind the largest development winners.
+
+A useful next study would predict the delayed trade's actual payoff and compare expected gross edge with costs at the chosen entry thresholds. A BTC-hedged version would also need the second leg's costs. Any revised rule would require a new evaluation period: tuning it on the reported holdout would turn that sample into development data.
+
+\section{Conclusion}
+The seven-feature model improves the ranking of SOL's BTC-adjusted returns over a matched SOL-only baseline. Median daily IC is 0.0522 versus 0.0229 in development and 0.0614 versus 0.0294 in the extended holdout.
+
+The long-only trading result does not generalize. Development net P\&L is \money{14,406.70}, with Sharpe 1.14 and daily marked drawdown \money{8,146.90}. The original-rule holdout loses \money{13,441.74}; the extended holdout loses \money{16,175.41}, with Sharpe $-2.87$ and drawdown \money{16,628.98}.
+
+The contribution is a reproducible research pipeline and evidence of incremental relative-return information. The selected trading rule does not establish a profitable standalone strategy after costs.
+
+\appendix
+\section{Feature diagnostics and model selection}
+\label{app:features}
+\subsection{Input distributions and correlations}
+The pre-evaluation survey uses 85,067 November--December 2023 observations with all seven inputs and valid lagged SOL book data. These are raw features before training-window standardization and clipping. Momentum and residual-gap features have heavy tails, supporting the use of robust fitting limits. Flow variables are more symmetric. These initial-period summaries do not establish stability over the full evaluation.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Input & Mean & Std.\ dev. & Skewness & Excess kurtosis\\
+\midrule
+BTC momentum (bps) & 0.000 & 2.557 & $-1.277$ & 109.439\\
+15-minute gap (bps) & 1.124 & 54.617 & 0.514 & 6.854\\
+60-minute gap (bps) & 4.456 & 108.423 & 0.601 & 4.391\\
+SOL momentum (bps) & 0.111 & 10.345 & $-1.664$ & 85.195\\
+SOL flow & $-0.008$ & 0.118 & $-0.012$ & $-0.069$\\
+Relative flow & 0.002 & 0.181 & 0.026 & 0.284\\
+Log BTC volatility & $-7.438$ & 0.206 & 0.418 & $-0.504$\\
+\bottomrule
+\end{tabular}
+\caption{Input distribution summaries. Excess kurtosis is measured relative to a normal distribution, whose value is zero.\cite{development}}
+\end{table}
+
+The heatmap in Figure~\ref{fig:heatmap} uses 84,747 observations with complete five-minute labels finishing before January 2024. Its smaller sample reflects the additional label requirement. SOL momentum and SOL flow correlate 0.648; BTC and SOL momentum correlate 0.562; the gap horizons correlate 0.435. These are pooled raw-feature correlations, whereas the main result is a within-day correlation of fitted forecast ranks with outcome ranks.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.85\textwidth]{figures/feature_target_correlations.pdf}
+\caption{Pre-evaluation Spearman correlations. The outlined row and column identify the five-minute target.\cite{diagnostics}}
+\label{fig:heatmap}
+\end{figure}
+
+\subsection{Coefficient stability}
+Across 53 weekly development fits, BTC momentum has a positive coefficient and both residual gaps have negative coefficients in every fit. SOL momentum and flow are mostly negative, consistent with short-run reversal after conditioning on the other inputs. The gap coefficients' magnitudes vary, especially at the shorter horizon.
+
+BTC momentum's slightly negative standalone target correlation in the heatmap can coexist with a positive multivariate coefficient: the latter describes its association after accounting for the other inputs. Neither statistic identifies a causal effect.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.76\textwidth]{figures/coefficient_stability.pdf}
+\caption{Mean coefficients and one standard deviation across 53 fits. Bars show coefficient variation, not confidence intervals. Inputs are training-standardized and clipped.\cite{diagnostics}}
+\end{figure}
+
+\subsection{Matched feature comparisons}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Inputs & Median daily IC & Positive-IC days & Scaled RMSE\\
+\midrule
+SOL-only baseline & 0.02285 & 68.96\% & 2.129817\\
+Baseline + BTC momentum & 0.03425 & 76.37\% & 2.129576\\
+Seven features & 0.05218 & 81.32\% & 2.129413\\
+Seven features + book imbalance & 0.05126 & 81.59\% & 2.129417\\
+Book model + two interactions & 0.04814 & 78.57\% & 2.129394\\
+\bottomrule
+\end{tabular}
+\caption{Development comparisons using the same target and sample. Interactions multiply the standardized 15-minute gap by SOL flow and by BTC volatility.\cite{development}}
+\end{table}
+
+Adding BTC momentum improves paired median daily IC by 0.00889 [0.00651, 0.01150]. Adding the remaining gap, flow and volatility inputs improves it by another 0.01630 [0.01119, 0.02081]. The latter measures those features jointly. Book imbalance's IC-gain interval spans zero. The two interactions slightly reduce RMSE but lower ranking performance. These feature-extension intervals retain their saved 1,000-resample block calculations.
+
+\FloatBarrier
+\section{Trading sensitivity checks}
+\label{app:sensitivity}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Development entry threshold & 3.0 & 2.5 & 2.0\\
+\midrule
+Trades & 233 & 549 & 1,302\\
+Gross P\&L & \money{24,278.35} & \money{26,268.50} & \money{26,062.41}\\
+Net P\&L & \money{14,406.70} & \money{5,561.08} & $-$\money{19,858.86}\\
+Maximum daily marked drawdown & \money{8,146.90} & \money{9,282.03} & \money{21,606.23}\\
+Net excluding five best trades & $-$\money{5,506.08} & $-$\money{14,351.70} & $-$\money{39,645.18}\\
+\bottomrule
+\end{tabular}
+\caption{Lower thresholds increase participation but reduce net profit. Original sizing above 3 is retained; newly admitted scores below 3 receive one-third positions. Weight at exactly 3 remains zero.\cite{development}}
+\end{table}
+
+Each threshold has its own schedule, so additional entries can displace later trades. At threshold 2.5, the 335 executed trades in the 2.5--3 band earn \money{1,555.83} gross but lose \money{9,917.10} net. At threshold 2, 45 displaced baseline trades account for \money{4,998.38} of baseline net P\&L. Both lower thresholds have negative block intervals for their daily P\&L differences versus threshold 3. These tests support retaining the selected rule; they do not identify an optimal threshold.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Extra slippage per transaction & Development net P\&L & Extended holdout net P\&L\\
+\midrule
+0 bps & \money{14,406.70} & $-$\money{16,175.41}\\
+0.5 bps & \money{13,485.11} & $-$\money{18,233.93}\\
+1 bp & \money{12,563.53} & $-$\money{20,292.44}\\
+2 bps & \money{10,720.35} & $-$\money{24,409.48}\\
+\bottomrule
+\end{tabular}
+\caption{Additional slippage applied to actual transaction notional, on top of observed spreads and modeled fees.\cite{development,holdout}}
+\end{table}
+
+The extended holdout's five best trades contribute \money{6,241.10}; excluding them leaves $-$\money{22,416.51}. An earlier model predicting raw SOL returns earned \money{25,791.78} net on development. That historical control uses a different target and schedule and is not the selected relative-target model's profit.
+
+\section{Timing, coverage and reproducibility}
+\label{app:timing}
+\subsection{Estimator and timestamp details}
+Beta uses a seven-day, 10,080-minute window with at least 2,520 valid paired returns. Its one-minute shift ensures the value at $t$ uses information through $t-1$. Residual and BTC RMS volatility use exponentially weighted squared returns, a 1,440-observation half-life and a 360-observation minimum. With complete minute data the half-life equals one day; missing observations are skipped in the exponential weighting.
+
+Level-1 and trade files dated $D$ contain minute ends from $D$ 00:01 through the next midnight. Book files contain $D$ 00:00 through 23:59. Forecast-day reporting follows the source-file date, so a midnight-ending bar belongs to the preceding date. Trading marks use actual calendar timestamps. EMAs can retain state during gaps, but derived features are masked where their current source is not live.\cite{data,methods}
+
+The original-rule holdout contains 324,674 scored residual outcomes and 226 defined-IC days; the extended sample contains 477,382 and 333. P\&L includes 227 and 334 calendar days. A day can have scored outcomes without enough observations for a defined rank correlation.
+
+For trading, invalid entries are skipped. Invalid exits wait for the next valid SOL quote within the evaluation boundary. Decisions must leave room for the intended entry delay and holding period before that boundary. Paid closing and reopening at the same timestamp is allowed. Quantity is fixed using the observed entry mid-price and target weight.\cite{methods}
+
+\subsection{Implementation and saved evidence}
+The q/kdb+ data layer supplies historical minute panels through PyKX. Python constructs features and labels, fits weekly Ridge models, and evaluates forecasts and fixed-quantity SOL trades. The four consolidated presentation notebooks reproduce development inputs, forecasts, trades and results. A fifth notebook evaluates the separate archive.
+
+The saved holdout completion record reports 12 targeted checks passed, no stored notebook errors and zero maximum forecast difference from the original pipeline on the common sample. These are records of the completed evaluation. Preparing and revising this report uses saved results rather than rerunning the models or trade simulation.\cite{holdout}
+
+The report's plot audit separately reconstructs daily P\&L from saved tickets and quotes, recalculates daily Spearman IC from saved predictions and labels, and checks the heatmap and coefficient summaries against their numerical sources. The figure build runs these checks before rendering; detailed results are in \path{reports/final/plot_audit.json}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{0.25\textwidth}X@{}}
+\toprule
+Evidence & Repository location\\
+\midrule
+Development results & \path{output/presentation/sol_relative_2024/}\\
+Original-rule holdout & \path{output/holdout/binance2_20251201_20261030_v2/}\\
+Extended holdout & The preceding directory's \path{full_seven_inputs/} subdirectory.\\
+Forecast tables & \path{forecast_quality.csv}, \path{paired_forecasts.csv}, \path{forecast_coverage.csv}.\\
+Trading tables & \path{pnl_summary.csv}, \path{daily_mtm.csv}, \path{paired_pnl.csv}, \path{concentration.csv}, \path{cost_stress.csv}.\\
+Configurations & \path{config/presentation.yaml}, \path{config/holdout_binance2.yaml}.\\
+Report source and manifest & \path{reports/final/HEX_project_report.tex}, \path{reports/final/sources.json}.\\
+\bottomrule
+\end{tabularx}
+\caption{Reproduction sources. The manifest fingerprints the saved inputs and figures; market data and research ledgers remain local.}
+\end{table}
+
+\begin{thebibliography}{9}
+\small
+\setlength{\parskip}{0pt}
+\setlength{\itemsep}{3pt}
+\bibitem{methods}
+HEX Research. \emph{Selected model and reproduction implementation}.
+\path{docs/THESIS.md};
+\path{python/notset/presentation.py};
+\path{python/notset/features/base.py};
+\path{config/presentation.yaml}.
+
+\bibitem{data}
+HEX Research. \emph{Data conventions and historical archive audit}.
+\path{docs/DATA.md}.
+
+\bibitem{development}
+HEX Research. \emph{Completed 2024 development reproduction}.
+\path{output/presentation/sol_relative_2024/}.
+Selected historical result: \path{reports/checkpoint31.md}.
+Sharpe convention: \path{reports/slides/sharpe.json}.
+
+\bibitem{holdoutmethods}
+HEX Research. \emph{Separate-archive evaluation implementation}.
+\path{python/notset/holdout.py};
+\path{config/holdout_binance2.yaml};
+\path{python/notebooks/presentation/05_holdout_evaluation.ipynb}.
+
+\bibitem{holdout}
+HEX Research. \emph{Completed subsequent-period evaluation}, December 8, 2026.
+\path{output/holdout/binance2_20251201_20261030_v2/}
+and its \path{full_seven_inputs/} subdirectory.
+Summary: \path{reports/slides/holdout-results.json}.
+
+\bibitem{diagnostics}
+HEX Research. \emph{Saved feature and coefficient diagnostics}.
+\path{reports/slides/feature-target-correlations.json};
+\path{output/presentation/sol_relative_2024/coefficients.csv}.
+The plots are reconstructed from verified numerical sources; coefficient bars use 53 refits of the residual-target \texttt{sol\_seven} model.
+\end{thebibliography}
+\end{document}

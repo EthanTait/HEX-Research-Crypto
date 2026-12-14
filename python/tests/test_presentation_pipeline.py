@@ -83,3 +83,21 @@ def test_stage_files_are_checked_before_loading(tmp_path):
     frame.to_pickle(path)
     with pytest.raises(ValueError, match='artifact changed'):
         study.load_stage(tmp_path, 'data')
+
+
+def test_local_pickle_preserves_gaps_and_holdout_guard(tmp_path, monkeypatch):
+    clock = pd.date_range('2024-01-01 00:01', periods=3, freq='min')
+    frame = pd.DataFrame({'ts_end': clock[[0, 2]], 'sym': ['SOLUSDT'] * 2,
+                          'carryover': [0, 0], 'close_mid': [100., 102.]})
+    frame.to_pickle(tmp_path / 'level1.pkl')
+    monkeypatch.setattr(study, 'ROOT', tmp_path)
+    settings = {'backend': 'pickle', 'input_directory': '.',
+                'data_start': '2024-01-01', 'end': '2024-01-01'}
+    panel = study._read_market('l1bar', ['SOLUSDT'], settings, ['close_mid'])
+    assert len(panel['close_mid']) == 1440
+    assert panel['close_mid'].loc[clock[0], 'SOLUSDT'] == 100.
+    assert pd.isna(panel['close_mid'].loc[clock[1], 'SOLUSDT'])
+    assert pd.isna(panel['carryover'].loc[clock[1], 'SOLUSDT'])
+    monkeypatch.delenv('NOTSET_HOLDOUT', raising=False)
+    with pytest.raises(PermissionError):
+        study._read_market('l1bar', ['SOLUSDT'], {**settings, 'end': '2025-01-01'}, ['close_mid'])

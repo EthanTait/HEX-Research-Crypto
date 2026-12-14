@@ -1,18 +1,30 @@
 \relax 
-\@writefile{toc}{\contentsline {section}{\numberline {1}Price features and EMA horizons}{1}{}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Contemporaneous return-EMA correlations at three half-lives.}}{1}{}\protected@file@percent }
-\newlabel{fig:ema}{{1}{1}{}{figure.1}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {2}Typical versus high-volatility conditions}{1}{}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Average daily correlation, August 17, 2023, and their difference.}}{2}{}\protected@file@percent }
-\newlabel{fig:vol}{{2}{2}{}{figure.2}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {3}Volume-weighted index}{2}{}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces One-minute return distributions for five instruments and the volume-weighted index.}}{2}{}\protected@file@percent }
-\newlabel{fig:hist}{{3}{2}{}{figure.3}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4}Forecast and improvement loop}{3}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}What we predict}{3}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}The three models}{3}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}How forecasts change execution}{3}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}How we compare the iterations}{4}{}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Median daily net improvement with 95\% day-bootstrap intervals (left); cumulative daily average improvement versus beta-hedged TWAP (right). The cumulative series is not portfolio P\&L.}}{4}{}\protected@file@percent }
-\newlabel{fig:execution}{{4}{4}{}{figure.4}{}}
-\gdef \@abspage@last{4}
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Research question and data}{1}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}BTC-relative prediction target}{2}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Feature construction and exploration}{2}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Economic roles, units and timing}{2}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Input distributions, scaling and data requirements}{2}{subsection.3.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Seven inputs. Return features and gaps have no fixed bounds; log volatility has no fixed sign. One basis point (bp) is 0.01\%; multiplying log returns by 10,000 expresses them approximately in bps.}}{3}{table.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Input overlap and model-weight stability}{3}{subsection.3.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Left: saved pre-evaluation feature correlations. Right: saved seven-feature residual-model coefficient means and standard deviations across 53 weekly refits. Error bars describe coefficient variation, not confidence intervals or significance.}}{4}{figure.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Coefficients apply to training-standardized, clipped features and a scaled target. The weights describe relationships within the full model; they do not measure isolated input importance or causation.}}{4}{table.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Comparing groups of inputs}{4}{subsection.3.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Existing 2024 feature comparisons. The final candidate adds gap15 $\times $ SOL flow and gap15 $\times $ BTC volatility. Lower RMSE and higher IC are separate objectives.}}{5}{table.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Model and evaluation design}{5}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Forecast results}{6}{section.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Five-minute BTC-relative SOL forecasting on inspected 2024 development.}}{6}{table.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Models are compared on the same days. Squared error uses the volatility-scaled target. The median daily IC difference is not the difference between the two headline medians.}}{6}{table.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Long-only SOL application}{6}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Trading rules}{6}{subsection.6.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Unhedged long-only SOL application. ``Baseline'' uses SOL momentum and flow. The largest decline is the peak-to-trough drop in cumulative daily profit. Cash has zero PnL.}}{7}{table.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Cumulative unhedged net PnL by forecast application (left) and rolling 30-day median daily IC for relative-target models (right).}}{7}{figure.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Uncertainty, large winners and costs}{7}{subsection.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Testing more frequent trading}{8}{subsection.6.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces More frequent trading increases costs without enough profit before costs and increases dependence on a few winners.}}{8}{table.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion and limitations}{8}{section.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A}SOL/BTC input distributions}{9}{appendix.A}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Distribution summaries for the seven SOL/BTC model inputs.}}{9}{table.8}\protected@file@percent }
+\gdef \@abspage@last{9}

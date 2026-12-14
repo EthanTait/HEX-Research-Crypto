@@ -16,7 +16,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We forecast Solana's five-minute BTC-adjusted return using momentum, relative-price gaps and trading flow. Using weekly forecasts on inspected 2024 data, a seven-input linear model achieves median daily rank correlation (IC) 0.0522 versus 0.0229 for a baseline using only SOL momentum and trading flow. The day-by-day IC improvement has a 95\% confidence interval, estimated using seven-day blocks, of [0.0185, 0.0360]; squared-error improvement over the SOL-only baseline is small and uncertain. Adding BTC momentum and relative gaps improves ranking; adding book imbalance or products of inputs does not consistently help. A secondary strategy that buys SOL without a BTC hedge earns \money{14,406.70} after modeled costs across 233 trades. A few winning trades account for all net profit, and the profit confidence interval includes zero. The evidence supports better ranking of BTC-adjusted returns on inspected development data; independent validation remains pending.
+We forecast Solana's five-minute BTC-adjusted return using momentum, relative-price gaps and trading flow. Using weekly forecasts on inspected 2024 data, a seven-input linear model achieves median daily rank correlation (IC) 0.0522 versus 0.0229 for a baseline using only SOL momentum and trading flow. The day-by-day IC improvement has a 95\% confidence interval, estimated using seven-day blocks, of [0.0185, 0.0360]; squared-error improvement over the SOL-only baseline is small and uncertain. Adding BTC momentum and relative gaps improves ranking; adding book imbalance or products of inputs does not consistently help. A secondary strategy that buys SOL without a BTC hedge earns \money{14,406.70} after modeled costs across 233 trades. A few winning trades account for all net profit, and the profit confidence interval includes zero. The evidence supports better ranking of BTC-adjusted returns on inspected development data.
 \end{abstract}
 
 \section{Research question and data}
@@ -77,7 +77,7 @@ The reproduced input survey contains histograms, quantiles and distribution summ
 The common evaluation sample requires all seven inputs and valid one-minute-lagged raw SOL book imbalance. Valid book data are required even when book imbalance is not a model input. Future outcomes are required for fitting and scoring, but not for producing forecasts. All feature comparisons use the same sample.
 
 \subsection{Input overlap and model-weight stability}
-The saved rank-correlation matrix before the evaluation period uses valid November--December 2023 observations. SOL momentum and SOL flow correlate 0.648; BTC and SOL momentum correlate 0.562; the two gap horizons correlate 0.435. Relative flow is negatively related to BTC momentum ($-0.315$), while BTC volatility has little rank correlation with the other inputs in that sample. The maximum absolute off-diagonal correlation is 0.648, below an initial 0.7 screening threshold in this pre-evaluation sample. This does not establish full-period stability. The gap windows overlap by construction. Ridge limits large model weights but does not eliminate overlapping information or establish each input's value; tests removing one input at a time and tracking correlation over time remain outstanding.
+The saved rank-correlation matrix before the evaluation period uses valid November--December 2023 observations. SOL momentum and SOL flow correlate 0.648; BTC and SOL momentum correlate 0.562; the two gap horizons correlate 0.435. Relative flow is negatively related to BTC momentum ($-0.315$), while BTC volatility has little rank correlation with the other inputs in that sample. The maximum absolute off-diagonal correlation is 0.648, below an initial 0.7 screening threshold in this pre-evaluation sample. This does not establish full-period stability. The gap windows overlap by construction. Ridge limits large model weights but does not eliminate overlapping information or establish each input's value.
 
 \begin{figure}[H]
 \centering
@@ -174,7 +174,7 @@ w(t)=\min\!\left(1,\max\!\left(0,\frac{z(t)-3}{1.5}\right)\right).
 \]
 The standard deviation uses information only through the previous minute, requires 1,440 observations and does not subtract a trailing forecast mean. Decisions occur every five UTC minutes. A positive weight enters one minute later with quantity $100{,}000\,w(t)/m_{SOL}(entry)$, held ten minutes without overlap. Buy at observed ask, sell at bid and charge 5 bps on each actual fill notional. Invalid entries are skipped; invalid exits wait for a valid SOL quote before year-end. Paid closing and reopening at the same time is allowed. No baseline exits were delayed.
 
-The five-minute target and delayed ten-minute SOL holding return differ. The application retains broad market exposure and uses a fixed \money{100,000} maximum trade-value limit, without compounding or a model of account equity or margin requirements. Relative-target forecasts do not create a hedge. The SOL-only baseline strategy is a signal control, not a passive benchmark with comparable SOL exposure over time. Such a comparison using the same SOL exposure is not supplied, so these PnL comparisons cannot separate timing skill from benefits of long exposure in a rising market. Raw-target controls use the same trading policy and budget with separate trading schedules; they are not scored against residual labels.
+The five-minute target and delayed ten-minute SOL holding return differ. The application retains broad market exposure and uses a fixed \money{100,000} maximum trade-value limit, without compounding or a model of account equity or margin requirements. Relative-target forecasts do not create a hedge. The SOL-only baseline strategy is a signal control, not a passive benchmark with comparable SOL exposure over time. These PnL comparisons do not separate timing skill from the benefits of long exposure in a rising market. Raw-target controls use the same trading policy and budget with separate trading schedules; they are not scored against residual labels.
 
 \begin{table}[H]
 \centering\small
@@ -230,12 +230,13 @@ At threshold 2.5, 335 trades in the 2.5--3 band earn \money{1,555.83} gross but 
 \section{Conclusion and limitations}
 BTC-related inputs improve the ranking of SOL's BTC-adjusted returns beyond the SOL-only baseline on inspected 2024 data. Model weights suggest short-run gap reversal; group comparisons favor seven inputs over the richer alternatives tested. Return-size accuracy gains are small, and these comparisons do not identify each input's value.
 
-The long-only strategy earns modeled profit in both halves of 2024 but remains unhedged, dependent on a few winners and statistically uncertain. Confidence intervals do not account for repeated research choices. Outstanding checks include full-period input stability, the strongest single-input baseline, a passive comparison with similar SOL exposure, input-removal tests, funding costs and source quotes for the largest trades. Independent testing under a fixed specification remains necessary. The results do not establish market-independent profit or causal BTC leadership.
+The long-only strategy earns \money{14,406.70} after modeled costs, with positive profit in both halves of 2024. Annualized net Sharpe is 1.14: $\sqrt{365}$ times the mean daily net return divided by its sample standard deviation, assuming a zero risk-free rate. Daily returns equal marked-to-market net P\&L divided by fixed \money{100,000} capital; all 366 calendar days, including zero-P\&L days, are included. Maximum daily marked-to-market drawdown is \money{8,146.90}, or 8.15\% of fixed capital; intraday drawdowns may be larger.
+
+The strategy remains unhedged, dependent on a few winners and statistically uncertain. Confidence intervals do not account for repeated research choices. The results do not establish market-independent profit or causal BTC leadership.
 
 \section*{Reproducibility}
 The four notebooks in \path{python/notebooks/presentation/} reproduce the forecast and trading results from market data. Settings are in \path{config/presentation.yaml}; run records include configuration and source hashes.
 
-\clearpage
 \appendix
 \small
 \section{SOL/BTC input distributions}

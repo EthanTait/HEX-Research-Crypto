@@ -9,6 +9,12 @@ Run these notebooks in order. They build a fresh result from market data; histor
 | 3 | [Trading rules](03_trading_rules.ipynb) | Scores from the newly fitted forecasts, four main/control schedules, lower-cutoff schedules, costs, daily accounts and uncertainty |
 | 4 | [Results](04_results.ipynb) | Tables and plots from this run, including large winners, costs and calendar halves |
 
+## New-archive holdout
+
+[Notebook 5](05_holdout_evaluation.ipynb) independently loads the selected SOL/BTC model from the settings in [holdout_binance2.yaml](../../../config/holdout_binance2.yaml). Run it directly; notebooks 1–4 are not prerequisites. It reads the older raw archive for September–November 2025 initialization/training and `data/binance 2` for December 1, 2025–October 30, 2026 evaluation. It uses locally generated pandas pickle market tables with the same schema, grid checks and access guard as the Parquet reader, without requiring q or Parquet dependencies. Only load pickle tables generated locally from trusted data.
+
+Two declared samples are reported separately: the original common-book eligibility through July 15, 2026, and seven-input eligibility through October 30, 2026. The latter removes an unused book-data eligibility filter and can change training rows; it is not an exact reproduction of the original sample rule. Model parameters, weekly refits and trading settings stay fixed, and no lower-threshold experiment is run. The original-eligibility forecasts are checked against the unchanged fitting routine. All raw source hashes, stage outputs, forecast comparisons, daily marked PnL, Sharpe, drawdown, monthly results and concentration checks are saved under a separate `output/holdout/` run. Reopening a completed run verifies and reloads its artifacts. Use a new run name and matching input directory for an intentional rerun; partial failed runs are retained rather than overwritten.
+
 ## Run with the original data
 
 1. Open the repository in the existing `notset` Python environment. The completed reproduction recorded Python 3.11.5, NumPy 1.26.4, pandas 2.2.3 and scikit-learn 1.9.0. Other required packages are Matplotlib, PyYAML, SciPy, statsmodels, IPython and Jupyter. The q path additionally needs PyKX, a licensed q installation, the project HDB and `config/local.yaml`; see [setup](../../../docs/SETUP.md).
@@ -58,3 +64,5 @@ The default model forecasts five-minute BTC-adjusted SOL returns. The applicatio
 Shared implementation: [presentation.py](../../notset/presentation.py). Original derivations: [the archived research notebooks](../../../research/notebooks/README.md).
 
 Synthetic regression checks are in `python/tests/test_presentation_pipeline.py`: future prices cannot change past inputs, weekly fits respect the training purge, and changed stage files are rejected. These checks were prepared but not run during this revision. They can be run manually with `PYTHONPATH=python pytest python/tests/test_presentation_pipeline.py` from the repository root.
+
+Notebook 1 also plots the seven inputs together with their forward target in a labeled Spearman heatmap. Its complete-label sample ends before evaluation. To add the plot to an already completed run, execute only the new “Inputs and the forward target” cell after loading the notebook setup; no model or trade stages need to be rerun. Each diagnostic is saved separately and logged without changing stage artifacts.

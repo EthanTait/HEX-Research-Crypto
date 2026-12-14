@@ -1,0 +1,80 @@
+{
+  "presentation_url": "https://docs.google.com/presentation/d/15k487FnVGdkkOw0j9sdqUXw90DyzqaLPMq0h-ZEqe8I/edit",
+  "source_revision": "8MvPtyrZle-W0Q",
+  "final_revision": "K3hx_4x7OQdNKA",
+  "slides": [
+    {
+      "output_slide_id": "hex_slide_02",
+      "exemplar": "hex_slide_02",
+      "role": "research question as information, forecast and application flow",
+      "construction": "retain title, section and page number; replace bullet textbox with native editable explanatory graphic",
+      "object_mapping": {
+        "hex_02_el_01": "delete bullet list; replace with diagram"
+      },
+      "media_mapping": {},
+      "dimensions_pt": [
+        720,
+        405
+      ]
+    },
+    {
+      "output_slide_id": "hex_slide_04",
+      "exemplar": "hex_slide_04",
+      "role": "BTC adjustment as proportional return bars and an editable target equation",
+      "construction": "retain title, section and page number; replace bullet textbox with native editable explanatory graphic",
+      "object_mapping": {
+        "hex_04_el_01": "delete bullet list; replace with diagram"
+      },
+      "media_mapping": {},
+      "dimensions_pt": [
+        720,
+        405
+      ]
+    },
+    {
+      "output_slide_id": "hex_baseline_explainer",
+      "exemplar": "hex_baseline_explainer",
+      "role": "controlled input comparison with numbered shared features",
+      "construction": "retain title, section and page number; replace bullet textbox with native editable explanatory graphic",
+      "object_mapping": {
+        "hex_baseline_el_01": "delete bullet list; replace with diagram"
+      },
+      "media_mapping": {},
+      "dimensions_pt": [
+        720,
+        405
+      ]
+    },
+    {
+      "output_slide_id": "hex_slide_08",
+      "exemplar": "hex_slide_08",
+      "role": "two-row chronological sliding-window diagram",
+      "construction": "retain title, section and page number; replace bullet textbox with native editable explanatory graphic",
+      "object_mapping": {
+        "hex_08_el_01": "delete bullet list; replace with diagram"
+      },
+      "media_mapping": {},
+      "dimensions_pt": [
+        720,
+        405
+      ]
+    },
+    {
+      "output_slide_id": "hex_slide_11",
+      "exemplar": "hex_slide_11",
+      "role": "trading gate and chronological entry/exit decision diagram",
+      "construction": "retain title, section and page number; replace bullet textbox with native editable explanatory graphic",
+      "object_mapping": {
+        "hex_11_el_01": "delete bullet list; replace with diagram"
+      },
+      "media_mapping": {},
+      "dimensions_pt": [
+        720,
+        405
+      ]
+    }
+  ],
+  "slide_count": 22,
+  "content_scope": "Replace the five bullet-only content slides with editable native diagrams. Retain all original methods, parameters and results.",
+  "visual_review": "All 22 slides inspected. One consolidated repair corrected ticker wrapping, shortened baseline labels and simplified test-block labels."
+}

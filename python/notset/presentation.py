@@ -62,8 +62,8 @@ def load_settings(path):
                       'feature_bootstrap_samples', 'bootstrap_seed']
     if any(not isinstance(settings[k], int) or isinstance(settings[k], bool) for k in integer_fields):
         raise ValueError('Window lengths, minute offsets and resampling counts must be integers.')
-    if settings['backend'] not in ['q', 'parquet']:
-        raise ValueError('backend must be q or parquet.')
+    if settings['backend'] not in ['q', 'parquet', 'pickle']:
+        raise ValueError('backend must be q, parquet or pickle.')
     if settings['run_name'] in ['', '.', '..'] or Path(settings['run_name']).name != settings['run_name']:
         raise ValueError('run_name must be one directory name.')
     for key in ['training_days', 'refit_days', 'beta_window_days', 'entry_delay_minutes',
@@ -98,7 +98,12 @@ def _read_market(table, symbols, settings, columns):
         return io.panel(table, symbols, settings['data_start'], settings['end'], columns)
     filename = {'l1bar': 'level1.parquet', 'tradebar': 'trades.parquet', 'bookbar': 'book.parquet'}[table]
     path = ROOT / settings['input_directory'] / filename
-    frame = pd.read_parquet(path)
+    # pickle is for locally generated tables, with the same validation as parquet
+    if settings['backend'] == 'pickle':
+        path = path.with_suffix('.pkl')
+        frame = pd.read_pickle(path)
+    else:
+        frame = pd.read_parquet(path)
     required = ['ts_end', 'sym', 'carryover'] + columns
     missing = set(required) - set(frame.columns)
     if missing:

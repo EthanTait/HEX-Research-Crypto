@@ -1,0 +1,43 @@
+{
+  "run_directory": "output/holdout/binance2_20251201_20261030_v2",
+  "start": "2025-12-01",
+  "original_eligibility_end": "2026-07-15",
+  "full_seven_inputs_end": "2026-10-30",
+  "cohorts": {
+    "original_eligibility": {
+      "model_IC": 0.06398202071213707,
+      "baseline_IC": 0.03219964017472346,
+      "paired_IC_gain": 0.028883246391097104,
+      "IC_gain_low95": 0.02006108702791571,
+      "IC_gain_high95": 0.043176441197450566,
+      "net_usd": -13441.743001010715,
+      "gross_usd": -959.3954516601689,
+      "costs_usd": 12482.347549350545,
+      "Sharpe": -3.3207989592713134,
+      "drawdown_usd": 13664.44874276282,
+      "trades": 269
+    },
+    "full_seven_inputs": {
+      "model_IC": 0.06140451135119856,
+      "baseline_IC": 0.029412276272638243,
+      "paired_IC_gain": 0.03129569249727987,
+      "IC_gain_low95": 0.02447850331717962,
+      "IC_gain_high95": 0.04179572847687876,
+      "net_usd": -16175.409063786828,
+      "gross_usd": 6726.714248181991,
+      "costs_usd": 22902.123311968822,
+      "Sharpe": -2.8701189876332616,
+      "drawdown_usd": 16628.98081739541,
+      "trades": 468
+    }
+  },
+  "presentation_url": "https://docs.google.com/presentation/d/15k487FnVGdkkOw0j9sdqUXw90DyzqaLPMq0h-ZEqe8I/edit",
+  "holdout_slide_numbers": [
+    18,
+    19
+  ],
+  "conclusion_slide_number": 20,
+  "total_slides": 22,
+  "main_slides": 20,
+  "interpretation": "Forecast ranking remains stronger than the SOL-only baseline; the selected long-only SOL trading rule loses money after modeled costs on both holdout samples."
+}

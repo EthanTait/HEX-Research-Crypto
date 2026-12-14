@@ -1,0 +1,19 @@
+{
+  "strategy": "Seven-input BTC-relative forecast; unhedged long SOL",
+  "source": "output/presentation/sol_relative_2024/daily_mtm.csv",
+  "sample_start": "2024-01-01",
+  "sample_end": "2024-12-31",
+  "calendar_days": 366,
+  "nonzero_pnl_days": 107,
+  "capital_usd": 100000,
+  "annualization_days": 365,
+  "risk_free_rate": 0,
+  "daily_mean_return": 0.0003936257091223836,
+  "daily_sample_std_return": 0.006577450837566339,
+  "annualized_sharpe": 1.1433317860230494,
+  "net_profit_usd": 14406.70095387924,
+  "method": "Daily marked-to-market net P&L / fixed $100,000 capital; all calendar days including zero-P&L days; sample standard deviation (ddof=1); no compounding.",
+  "max_daily_marked_drawdown_usd": 8146.8986500147,
+  "drawdown_pct_fixed_capital": 8.1468986500147,
+  "drawdown_source": "output/presentation/sol_relative_2024/pnl_summary.csv"
+}
