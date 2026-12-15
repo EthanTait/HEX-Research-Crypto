@@ -1,8 +1,8 @@
 name: selected_sol_relative_binance2_holdout
-run_name: binance2_20251201_20261030_v2
+run_name: binance2_20251201_20261030_v3
 output_root: output/holdout
 backend: pickle
-input_directory: output/holdout/binance2_20251201_20261030_v2/market
+input_directory: output/holdout/binance2_20251201_20261030_v3/market
 history_directory: data/binance/futures/latest
 holdout_directory: data/binance 2/futures/latest
 symbol: SOLUSDT
@@ -10,11 +10,8 @@ leader: BTCUSDT
 data_start: '2025-09-01'
 start: '2025-12-01'
 end: '2026-10-30'
-common_book_end: '2026-07-15'
 evaluation_label: holdout
 forecast_models: [own_history, sol_seven]
-primary_sample: original_common_book_eligibility
-secondary_sample: seven_inputs_without_book_eligibility
 beta_window_days: 7
 forecast_horizon_minutes: 5
 training_days: 60

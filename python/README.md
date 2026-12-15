@@ -4,11 +4,11 @@ The reproduction entry point is [four consolidated notebooks](notebooks/presenta
 
 Shared mechanics are in [notset/presentation.py](notset/presentation.py). The default is the selected five-minute BTC-relative SOL forecast and unhedged long-SOL application. q remains the course-data path; a documented Parquet adapter supports external validation. New runs retain their configuration, code/data fingerprints, library versions and stage artifacts. Each metric-producing stage appends a new registry record; existing selected outputs are preserved.
 
-Hank executed all four notebooks on the original q dataset. Readback confirms that all five models' full forecast tables for both targets match the original outputs exactly, and the four main trade tables, scores and daily accounts match. The synthetic tests and portable Parquet input path have not yet been run.
+The active pipeline uses all valid seven-input observations for the selected model and baseline. The updated 2024 reproduction is sol_relative_2024_v2. Sixteen focused checks passed, including independence from absent book data, causal features and purged training. The earlier q-based reproduction remains a historical result; the portable Parquet integration was not rerun.
 
 ## Historical reference
 
-The selected run is `checkpoint31_20261130T205843Z_afe6cfc2`, supplied by forecasts from Checkpoint15. Checkpoint32's lower-cutoff policies were rejected. These original outputs can be used by notebook 4's optional historical parity check on the original sample; different-data runs do not need or have to match them.
+The selected run is `checkpoint31_20261130T205843Z_afe6cfc2`, supplied by forecasts from Checkpoint15. Checkpoint32's lower-cutoff policies were rejected. Those original outputs remain preserved as research history. The active notebooks evaluate the current run rather than requiring equality with superseded results.
 
 ## Package map
 

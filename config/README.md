@@ -36,3 +36,5 @@ paths:
 ## Presentation reproduction
 
 [`presentation.yaml`](presentation.yaml) controls the four-notebook market-data-to-results pipeline. Change backend/input location, date range and run name for another dataset. Keep model and trading parameters fixed when validating the presented specification. The q path uses `local.yaml`; the Parquet schema and run instructions are in [the notebook guide](../python/notebooks/presentation/README.md). Saved historical forecasts are not required.
+
+The active default in presentation.yaml fits the SOL-only baseline, the BTC-momentum extension and the seven-feature model using the seven required inputs. holdout_binance2.yaml evaluates the complete December 2025–October 2026 period with the selected model and baseline. Source requirements follow the configured models; the selected price/flow models need only quotes and trades.

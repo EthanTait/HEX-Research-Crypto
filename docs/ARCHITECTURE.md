@@ -1,6 +1,6 @@
 # Architecture: q data, Python forecasts and SOL accounting
 
-Updated November 30, 2026. The selected deliverable is [Checkpoint31](../research/notebooks/Checkpoint31.ipynb): five-minute BTC-relative SOL prediction, with a secondary unhedged long-only application. Java, parent orders, TWAP and market making are outside the active scope.
+Updated December 14, 2026. The selected deliverable is [Checkpoint31](../research/notebooks/Checkpoint31.ipynb): five-minute BTC-relative SOL prediction, with a secondary unhedged long-only application. Java, parent orders, TWAP and market making are outside the active scope.
 
 ## Data path
 
@@ -23,7 +23,7 @@ The historical Binance minute files are ingested into a date-partitioned q HDB. 
 
 The generic walk-forward module supports earlier pooled studies. Do not assume calling its historical defaults reproduces Checkpoint15's SOL-only fitted sample or penalty conventions.
 
-## Reproduction contract
+## Historical reproduction contract
 
 Checkpoint31 pins source hashes, loads Checkpoint15's full and scored forecasts/targets and uses the preserved raw-return snapshot for parity. It queries development-period quotes through q/PyKX and independently rebuilds four SOL-only schedules. Threshold3 score and raw-control ledger checks must pass before interpretation.
 
@@ -41,8 +41,10 @@ Model standardization/clipping uses training data only. Beta is a seven-day retu
 
 The two-leg ticket helper, delayed-payoff target, regime helpers, desk modules and previous notebooks retain their meanings. They support historical comparisons rather than a mandatory hedge or production execution service. `java/` contains a deferred proposal, not an implemented replay engine. Tick schemas, loading, minute aggregation and tick-specific holdout enforcement remain future work; [the tick-study plan](../reports/tick-study/README.md) does not authorize reserved-data access.
 
-## Presentation reproduction pipeline
+## Current presentation pipeline
 
 Run the [four presentation notebooks](../python/notebooks/presentation/README.md) in order. `config/presentation.yaml` controls the data source, dates, fixed model/trading parameters and output run name. `python/notset/presentation.py` implements the source adapters, shared causal inputs, weekly Ridge fits, forecast evaluation and existing fixed-quantity SOL accounting. Market data come from q/PyKX or the documented portable Parquet tables; no saved predictions enter model fitting or trading.
 
-Each stage persists newly computed artifacts under the named run, records hashes/provenance and logs metrics. Later stages consume and verify those artifacts. The optional historical comparison is separate from the pipeline. Existing checkpoint files and results retain their provenance role. Hank completed the q-based end-to-end run; comparison of saved outputs verified the original forecast and trading results. Synthetic tests and the portable Parquet path remain unverified.
+Each stage persists newly computed artifacts under the named run, records hashes/provenance and logs metrics. Later stages consume and verify those artifacts. Historical comparisons remain separate from the selected pipeline. Existing checkpoint files and results retain their provenance role. Hank completed the q-based end-to-end run; comparison of saved outputs verified the original forecast and trading results. Sixteen focused checks passed for the current implementation. The full q and portable Parquet integrations were not rerun in this revision.
+
+The selected pipeline reads quotes and trades, retains all valid seven-input observations, and fits the configured models on matched rows. Book inputs are loaded only for an explicitly selected variant that uses them. The updated 2024 run and complete December 2025–October 2026 evaluation are presented in [the project report](../reports/final/HEX_project_report.pdf).

@@ -1,64 +1,37 @@
-# Evaluation: selected BTC-relative SOL forecast
+# Evaluation: BTC-relative SOL forecasts
 
-Updated November 30, 2026. This describes the existing [Checkpoint31](../research/notebooks/Checkpoint31.ipynb) evaluation selected by Hank, not a retroactive preregistration. [THESIS.md](THESIS.md) defines the target; [the saved-result summary](../reports/checkpoint31.md) gives the evidence. Checkpoint32's participation extension was rejected. No new search is authorized by this protocol.
+Updated December 14, 2026. The current specification uses the seven price/flow inputs and a matched SOL-only baseline. [The thesis](THESIS.md) defines the target; [the current report](../reports/final/HEX_project_report.pdf) gives results and limitations.
 
-## Data and chronology
+## Samples
 
 | Period | Role |
-|---|---|
-| 2023 | Historical survey/setup; Nov–Dec supplies initial 2024 training history |
-| Jan–Dec 2024 | Repeatedly inspected walk-forward development and candidate selection |
-| Jan–Nov 2025 | Separate guarded holdout; disclose any prior EDA/performance exposure before claiming it untouched |
-| Later tick capture | Reserved forward evaluation; compatibility, training gap and access controls remain unresolved |
+| --- | --- |
+| November–December 2023 | Input survey, warm-up and initial development training |
+| January–December 2024 | Inspected walk-forward development, refit under the current seven-input rule |
+| September–November 2025 | Initial history for the later evaluation |
+| December 2025–October 2026 | Completed holdout evaluation |
+| Reserved tick data | Outside the current evaluation |
 
-No shuffled splits. Saved forecasts come from 60-day training windows, weekly test blocks, five-minute purging and training-only scaling/clipping. The target uses five future residual bars, so overlapping minute observations are dependent. Checkpoint31 evaluates existing forecasts rather than fitting again.
+Both scored periods require the same seven inputs. Preserve the common minute grid, stale/post-stale return masks, causal rolling state and valid trading quotes. Missing future labels exclude training/scoring rows, not otherwise usable forecasts. No shuffled splits or full-sample transformations.
+
+Models train on trailing 60-calendar-day windows, exclude decisions within five minutes of each test start, and forecast the next seven days. Completed test outcomes can enter later training windows. Scaling and clipping use training data only.
 
 ## Forecast comparisons
 
-Primary target is the five-minute volatility-scaled BTC-relative SOL log-return sum, with lagged seven-day return beta and no regression-intercept subtraction. Match seven-feature and own-history forecasts on identical rows, dates and units. Zero is a prediction-loss baseline; a constant forecast has no defined rank IC.
+The selected target sums the next five lagged-beta BTC-adjusted SOL residuals and divides by current residual RMS volatility. The SOL-only baseline uses SOL momentum and flow on the same target and rows. A three-input model adds BTC momentum; the seven-input model adds the remaining relative-gap, flow and volatility inputs.
 
-| Metric | Interpretation |
-|---|---|
-| Median daily Spearman IC | Ranking of forecasts against residual returns within each day |
-| Positive-IC day percentage | Fraction among days with defined IC; report eligible day count |
-| Paired daily IC gain | Median of daily seven-feature-minus-own-history IC differences |
-| RMSE/MAE | Magnitude error on unclipped evaluation labels; show scaled units and residual bps |
-| Paired MSE reduction | Mean daily baseline loss minus candidate loss; positive favors candidate |
-| Coverage | Valid labels, predictions, reporting dates and exclusions |
+Report median daily Spearman IC, positive-IC days, scaled RMSE/MAE, residual-bps error, and paired daily IC/MSE differences. A zero forecast has defined prediction loss but undefined rank IC. Main confidence intervals use seven-day calendar blocks, 2,000 resamples and seed 42; feature-extension comparisons use 1,000 resamples. These intervals do not adjust for repeated research choices.
 
-Convert scaled prediction errors to residual bps using decision-time sigma_e. Those units are residual log-return bps, not unhedged SOL trading returns. Do not score raw-target forecasts directly against residual labels or compare native ICs as though targets were identical.
+Forecast dates follow source files, so the midnight-ending bar belongs to the preceding date. Trading marks follow actual calendar timestamps.
 
-Forecast metrics preserve Checkpoint15's source-file reporting dates: the midnight bar belongs to the preceding day. PnL uses actual calendar entry/exit times and daily marks. Consequently, these daily groupings serve different purposes and should not be silently substituted.
+## Trading application
 
-Checkpoint31 uses seven-calendar-day paired block intervals, 2,000 resamples and seed 42. Missing forecast days remain on the calendar for conditional resampling. Paired daily IC gain is not the difference between two headline median ICs. IC gains do not establish loss gains, accurate expected-return calibration, cointegration, or causal BTC leadership.
+Buy SOL alone above score 3, using the unchanged ramp 1.5 and fixed $100,000 mid-based entry-notional cap. Check every five minutes, enter one minute later, hold ten minutes, and allow one position at a time. Use observed ask/bid quotes and 5 bps on each fill notional.
 
-## Secondary trading comparison
+Report gross P&L, spreads, fees, net P&L, calendar halves/months, daily Sharpe, daily marked drawdown, concentration and fixed slippage sensitivities. Sharpe includes zero-P&L days and uses sqrt(365). Dollar P&L uses a fixed reference budget without compounding.
 
-| Arm | Purpose |
-|---|---|
-| `relative_seven` | Selected long-only SOL application of seven-feature relative forecasts |
-| `relative_own_history` | Same target and trading policy with own-history inputs |
-| `raw_seven_control` | Same policy applied to raw SOL forecasts; reproduce frozen $25,791.78 reference |
-| `raw_own_history_control` | Own-history raw-target comparison |
-| Cash | Zero position and PnL |
+The target and traded payoff differ in exposure and timing. Funding, market impact, latency, margin and liquidation are not modeled. A relative forecast does not hedge the position or establish market-independent alpha.
 
-All tradable arms use a fixed $100k SOL entry-notional cap, score threshold3/ramp1.5, five-minute decisions, one-minute delay and ten-minute hold. Schedules are independent: different forecasts can enter at different times. There is no traded BTC hedge. Require saved-score parity, exact frozen raw-control reproduction, positive long quantities, notional limits and reconciliation of gross PnL, spreads, fees and daily marks.
+## Interpretation and preservation
 
-Charge observed ask/bid spreads and 5 bps on each actual fill notional. Only valid SOL quotes gate fills; BTC availability remains part of inherited feature construction. Skip invalid entries and delay invalid exits to the first valid SOL quote. Do not invent intraminute fills. Preserve year-end restrictions, nonoverlap and paid same-timestamp close/reopen.
-
-Report gross/net dollars, turnover, costs, January–June and July–December, worst marked day, daily marked maximum drawdown, top-five winners and PnL excluding them, and 0/0.5/1/2 extra bps per transaction. Daily mark bootstrap comparisons include zero-trade days. Missing factor endpoints are excluded from SOL/BTC HAC regressions; factor diagnostics do not create a hedge or selection-adjusted alpha.
-
-## Rejected participation extension
-
-Checkpoint32 reused the same forecasts at thresholds 3/2.5/2. Original sizing above3 remained unchanged; newly eligible lower-score trades used a fixed one-third weight. This discontinuous rule was explicit and not optimized. Each schedule was rebuilt independently. Band attribution and retained/displaced baseline tickets reconcile overall policy changes.
-
-The seven-feature net results were $14,406.70 / $5,561.08 / −$19,858.86. Both lower gates worsened concentration and downside; Hank retained Checkpoint31. This rejects these policies under the recorded assumptions, not every possible higher-frequency strategy.
-
-## Reporting and final evaluation
-
-- Distinguish the primary predictive result from secondary, unhedged directional PnL.
-- Disclose repeated development, asset/side/threshold/holding selection and all comparisons; block intervals are not multiple-testing adjusted.
-- The baseline five best trades contribute $19,912.78; removing them leaves −$5,506.08. Removal is a sensitivity check, not an unbiased return estimate.
-- Dollar PnL is not a compounded account return. The model omits funding, impact, margin, liquidation and capital depletion; daily drawdown can miss intraday losses.
-- No protected-data evaluation or formal checksum freeze has been completed by selecting the presentation candidate. Before a future holdout, specify baselines, fitting/refit policy, metrics and acceptance criteria and disclose prior exposure. Hank must explicitly authorize the guarded evaluation.
-- Preserve original registry entries, frozen artifacts and negative results. Record new metrics only when research is actually run.
+All 2024 results remain inspected development evidence. Hank authorized the December 14 rerun to apply the selected input requirements consistently, not to search new parameters. The complete later evaluation already uses the same rule. Keep saved historical outputs and registry records unchanged; new runs receive new identities. Report changes and plot verification are separate from research execution.

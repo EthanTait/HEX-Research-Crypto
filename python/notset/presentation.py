@@ -29,6 +29,7 @@ MODELS = {
     'sol_plus_book': FEATURES + [BOOK],
     'sol_all_worked_features': FEATURES + [BOOK] + list(INTERACTIONS),
 }
+DEFAULT_MODELS = ['own_history', 'own_plus_btc', 'sol_seven']
 TARGETS = {'residual_y5': ('y5', 'sigma_e'), 'raw_sol_y5': ('raw_sol_y5', 'sigma_sol')}
 LABELS = {'own_history': 'SOL-only baseline', 'own_plus_btc': 'Baseline + BTC momentum',
           'sol_seven': 'Seven-input model', 'sol_plus_book': '+ book imbalance',
@@ -37,12 +38,27 @@ LABELS = {'own_history': 'SOL-only baseline', 'own_plus_btc': 'Baseline + BTC mo
           'raw_own_history_control': 'Unadjusted-return baseline', 'zero': 'Zero forecast', 'cash': 'Cash'}
 
 
+def active_models(settings):
+    names = settings.get('forecast_models', DEFAULT_MODELS)
+    if not isinstance(names, list) or len(names) != len(set(names)) or set(names) - set(MODELS):
+        raise ValueError('forecast_models must contain unique supported model names.')
+    if not {'own_history', 'sol_seven'}.issubset(names):
+        raise ValueError('Include own_history and sol_seven for the matched comparison.')
+    return {name: MODELS[name] for name in names}
+
+
+def model_features(settings):
+    models = active_models(settings)
+    return FEATURES + ([BOOK] if any(BOOK in features for features in models.values()) else [])
+
+
 def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def load_settings(path):
     settings = yaml.safe_load(Path(path).read_text())
+    active_models(settings)
     start, end, data_start = (pd.Timestamp(settings[k]) for k in ['start', 'end', 'data_start'])
     for key in ['start', 'end', 'data_start']:
         settings[key] = str(settings[key])
@@ -132,13 +148,15 @@ def build_inputs(settings):
     symbols = [symbol, leader]
     l1 = _read_market('l1bar', symbols, settings, ['close_mid', 'close_bid', 'close_ask'])
     trades = _read_market('tradebar', symbols, settings, ['buy_volume', 'sell_volume'])
-    book = _read_market('bookbar', [symbol], settings, ['bid_size', 'ask_size'])
     clock = l1['close_mid'].index
-    if not (book['bid_size'].index + pd.Timedelta(minutes=1)).equals(clock):
-        raise ValueError('Book timestamps must use the documented unshifted snapshot grid.')
+    raw_features = model_features(settings)
+    if BOOK in raw_features:
+        book = _read_market('bookbar', [symbol], settings, ['bid_size', 'ask_size'])
+        if not (book['bid_size'].index + pd.Timedelta(minutes=1)).equals(clock):
+            raise ValueError('Book timestamps must use the documented unshifted snapshot grid.')
+        lagged = {c: frame.shift(1, freq='1min').reindex(clock)[symbol] for c, frame in book.items()}
     if not all(frame.index.equals(clock) for frame in trades.values()):
         raise ValueError('Trade and quote grids differ.')
-    lagged = {c: frame.shift(1, freq='1min').reindex(clock)[symbol] for c, frame in book.items()}
     returns = log_ret(l1['close_mid'], l1['carryover'])
     valid = live(l1['close_mid'], l1['carryover'])
     own, btc = returns[symbol], returns[leader]
@@ -148,9 +166,6 @@ def build_inputs(settings):
     denominator = trades['buy_volume'] + trades['sell_volume']
     flow = ((trades['buy_volume'] - trades['sell_volume']) / denominator).where(denominator > 0)
     flow = flow.apply(ema, span=5)
-    sizes = lagged['bid_size'] + lagged['ask_size']
-    book_ok = lagged['carryover'].eq(0) & np.isfinite(lagged['bid_size']) & np.isfinite(lagged['ask_size'])
-    book_ok &= lagged['bid_size'].ge(0) & lagged['ask_size'].ge(0) & sizes.gt(0) & np.isfinite(sizes)
     inputs = pd.DataFrame(index=clock)
     inputs['date'] = (clock - pd.Timedelta(minutes=1)).date
     inputs['ret'], inputs['beta'], inputs['e'], inputs['sigma_e'] = own, beta, residual, sigma
@@ -164,7 +179,11 @@ def build_inputs(settings):
     inputs['own_ema3'] = ema(own, 3).where(valid[symbol])
     inputs['tib'] = flow[symbol].where(valid[symbol])
     inputs['tib_diff'] = (flow[symbol] - flow[leader].where(valid[leader])).where(valid[symbol])
-    inputs[BOOK] = ((lagged['bid_size'] - lagged['ask_size']) / sizes.where(sizes > 0)).where(book_ok)
+    if BOOK in raw_features:
+        sizes = lagged['bid_size'] + lagged['ask_size']
+        book_ok = lagged['carryover'].eq(0) & np.isfinite(lagged['bid_size']) & np.isfinite(lagged['ask_size'])
+        book_ok &= lagged['bid_size'].ge(0) & lagged['ask_size'].ge(0) & sizes.gt(0) & np.isfinite(sizes)
+        inputs[BOOK] = ((lagged['bid_size'] - lagged['ask_size']) / sizes.where(sizes > 0)).where(book_ok)
     inputs = inputs.replace([np.inf, -np.inf], np.nan)
     inputs['sym'] = symbol
     inputs = inputs.reset_index().set_index(['ts_end', 'sym'])
@@ -172,11 +191,11 @@ def build_inputs(settings):
     quote_ok = valid[symbol] & np.isfinite(mid) & np.isfinite(bid) & np.isfinite(ask)
     quote_ok &= mid.gt(0) & bid.gt(0) & ask.ge(bid) & mid.ge(bid) & mid.le(ask)
     quotes = pd.DataFrame({'mid': mid, 'bid': bid, 'ask': ask, 'ok': quote_ok})
-    model_data = inputs.loc[inputs[FEATURES + [BOOK]].notna().all(axis=1)]
+    model_data = inputs.loc[inputs[raw_features].notna().all(axis=1)]
     if model_data.empty:
         raise ValueError('No usable common sample; check coverage and warm-up.')
     before_start = model_data.index.get_level_values('ts_end') < pd.Timestamp(settings['start'])
-    survey = model_data.loc[before_start, FEATURES + [BOOK]]
+    survey = model_data.loc[before_start, raw_features]
     distributions = survey.agg(['count', 'mean', 'std', 'min', 'max', 'skew', 'kurt']).T
     tables = {'inputs': inputs, 'quotes': quotes, 'feature_correlations': survey.corr(method='spearman'),
               'feature_distributions': distributions, 'feature_quantiles': survey.quantile([.01, .05, .5, .95, .99])}
@@ -204,9 +223,11 @@ def add_interactions(base_train, base_test, clip):
 
 
 def fit_weekly(inputs, settings):
-    data = inputs.loc[inputs[FEATURES + [BOOK]].notna().all(axis=1)]
-    raw_features = FEATURES + [BOOK]
-    blocks = {target: {model: [] for model in MODELS} for target in TARGETS}
+    models = active_models(settings)
+    raw_features = model_features(settings)
+    data = inputs.loc[inputs[raw_features].notna().all(axis=1)]
+    interactions = any(set(features) & set(INTERACTIONS) for features in models.values())
+    blocks = {target: {model: [] for model in models} for target in TARGETS}
     coefficients, preprocessing, fit_rows = [], [], []
     clock = data.index.get_level_values('ts_end')
     start, end = pd.Timestamp(settings['start']), pd.Timestamp(settings['end']) + pd.Timedelta(days=1)
@@ -221,9 +242,13 @@ def fit_weekly(inputs, settings):
             if len(train) < BARS_PER_DAY or test.empty:
                 raise ValueError(f'Insufficient data for {target} at {start}: train={len(train)}, test={len(test)}')
             x_train, x_test, mu, sd = scale_raw(train[raw_features], test, settings['feature_clip'])
-            a, b, product_mu, product_sd = add_interactions(x_train, x_test, settings['feature_clip'])
+            if interactions:
+                a, b, product_mu, product_sd = add_interactions(x_train, x_test, settings['feature_clip'])
+            else:
+                a, b = x_train, x_test
+                product_mu = product_sd = pd.Series(dtype=float)
             y = train[column].clip(-settings['target_clip'], settings['target_clip'])
-            for model_name, features in MODELS.items():
+            for model_name, features in models.items():
                 model = Ridge(alpha=settings['ridge_penalty_per_row'] * len(train))
                 model.fit(a[features].to_numpy(), y.to_numpy())
                 blocks[target][model_name].append(pd.Series(model.predict(b[features].to_numpy()), index=test.index))
@@ -233,7 +258,10 @@ def fit_weekly(inputs, settings):
             for stage, means, scales in [('raw', mu, sd), ('interaction', product_mu, product_sd)]:
                 preprocessing.extend({'target': target, 'refit_date': start, 'stage': stage,
                                       'feature': f, 'mean': means[f], 'std': scales[f]} for f in means.index)
-            fit_rows.append({'target': target, 'refit_date': start, 'training_rows': len(train), 'forecast_rows': len(test)})
+            last_training = train.index.get_level_values('ts_end').max()
+            assert last_training + pd.Timedelta(minutes=5) < start
+            fit_rows.append({'target': target, 'refit_date': start, 'training_rows': len(train),
+                             'last_training_decision': last_training, 'forecast_rows': len(test)})
         start = stop
     result = {target + '_full_predictions': pd.DataFrame({model: pd.concat(parts) for model, parts in models.items()})
               for target, models in blocks.items()}
@@ -304,6 +332,8 @@ def evaluate_forecasts(inputs, fitted, settings):
                        ('sol_seven', 'own_plus_btc'), ('sol_plus_book', 'sol_seven'),
                        ('sol_all_worked_features', 'sol_plus_book')]
         for candidate, baseline in comparisons:
+            if candidate not in pred or baseline not in pred:
+                continue
             metrics = [('MSE_reduction', daily_mse[baseline] - daily_mse[candidate], 'mean')]
             if baseline != 'zero':
                 metrics.append(('IC_gain', daily_ic[candidate] - daily_ic[baseline], 'median'))
@@ -465,6 +495,8 @@ def record_failure(path, stage, error, settings):
 
 def historical_comparison(run, settings):
     # an optional check, never an input to fitting or trading
+    if BOOK not in model_features(settings):
+        raise ValueError('Archived parity requires the historical model comparison sample; use the new run results.')
     if (settings['symbol'], settings['leader'], settings['data_start'], settings['start'], settings['end']) != (
             'SOLUSDT', 'BTCUSDT', '2023-11-01', '2024-01-01', '2024-12-31'):
         raise ValueError('Historical parity applies only to the original SOL/BTC data period.')
@@ -476,10 +508,10 @@ def historical_comparison(run, settings):
         return pd.read_pickle(path)
     current = load_stage(run, 'forecasts')
     old = reference('features', 'residual_y5_full_predictions.pkl')
-    pd.testing.assert_frame_equal(current['residual_y5_full_predictions'], old[list(MODELS)],
+    pd.testing.assert_frame_equal(current['residual_y5_full_predictions'], old[list(active_models(settings))],
                                   check_names=False, rtol=1e-8, atol=1e-10)
     old_raw = reference('features', 'raw_sol_y5_full_predictions.pkl')
-    pd.testing.assert_frame_equal(current['raw_sol_y5_full_predictions'], old_raw[list(MODELS)],
+    pd.testing.assert_frame_equal(current['raw_sol_y5_full_predictions'], old_raw[list(active_models(settings))],
                                   check_names=False, rtol=1e-8, atol=1e-10)
     trading = load_stage(run, 'trading')
     for model in ['relative_seven', 'relative_own_history', 'raw_seven_control', 'raw_own_history_control']:

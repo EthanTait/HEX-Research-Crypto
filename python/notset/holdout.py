@@ -5,10 +5,9 @@ import hashlib
 
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import Ridge
 
 from . import io, presentation as study
-from .config import ROOT, BARS_PER_DAY
+from .config import ROOT
 from .eval.metrics import daily_rank_ic
 from .eval.regimes import conditional_block_interval
 
@@ -27,6 +26,8 @@ def prepare_market(settings):
     destination.mkdir(parents=True, exist_ok=False)
     sources = []
     for table, (dataset, suffix, filename, columns) in MARKETS.items():
+        if table == 'bookbar' and study.BOOK not in study.model_features(settings):
+            continue
         frames = []
         symbols = [settings['symbol']] if table == 'bookbar' else [settings['symbol'], settings['leader']]
         for day in pd.date_range(settings['data_start'], settings['end']):
@@ -67,55 +68,8 @@ def prepare_market(settings):
     return pd.DataFrame(sources)
 
 
-def fit_selected(inputs, settings, require_book):
-    # book eligibility is inherited from the original common-sample comparisons
-    features = study.FEATURES + ([study.BOOK] if require_book else [])
-    data = inputs.loc[inputs[features].notna().all(axis=1)]
-    clock = data.index.get_level_values('ts_end')
-    start, end = pd.Timestamp(settings['start']), pd.Timestamp(settings['end']) + pd.Timedelta(days=1)
-    blocks = {target: {model: [] for model in SELECTED_MODELS} for target in study.TARGETS}
-    fits, coefficients = [], []
-    while start < end:
-        stop = min(start + pd.Timedelta(days=settings['refit_days']), end)
-        train_mask = (clock >= start - pd.Timedelta(days=settings['training_days']))
-        train_mask &= clock < start - pd.Timedelta(minutes=settings['purge_minutes'])
-        test = data.loc[(clock >= start) & (clock < stop), features]
-        for target, (column, _) in study.TARGETS.items():
-            train = data.loc[train_mask, features + [column]].dropna()
-            if len(train) < BARS_PER_DAY or test.empty:
-                raise ValueError(f'Insufficient data for {target} at {start}')
-            train_clock = train.index.get_level_values('ts_end')
-            assert train_clock.max() + pd.Timedelta(minutes=5) < start
-            a, b, _, _ = study.scale_raw(train[features], test, settings['feature_clip'])
-            y = train[column].clip(-settings['target_clip'], settings['target_clip'])
-            for name, selected in SELECTED_MODELS.items():
-                model = Ridge(alpha=settings['ridge_penalty_per_row'] * len(train))
-                model.fit(a[selected].to_numpy(), y.to_numpy())
-                blocks[target][name].append(pd.Series(model.predict(b[selected].to_numpy()), index=test.index))
-                coefficients.extend({'target': target, 'model': name, 'refit_date': start,
-                                     'feature': feature, 'coefficient': weight, 'intercept': model.intercept_}
-                                    for feature, weight in zip(selected, model.coef_))
-            fits.append({'target': target, 'refit_date': start, 'training_rows': len(train),
-                         'last_training_decision': train_clock.max(), 'forecast_rows': len(test),
-                         'require_book': require_book})
-        start = stop
-    result = {target + '_full_predictions': pd.DataFrame({name: pd.concat(parts) for name, parts in models.items()})
-              for target, models in blocks.items()}
-    result.update(fit_summary=pd.DataFrame(fits), coefficients=pd.DataFrame(coefficients))
-    return result
-
-
-def verify_original(inputs, fitted, settings):
-    original = study.fit_weekly(inputs, settings)
-    checks = []
-    for target in study.TARGETS:
-        key = target + '_full_predictions'
-        reference = original[key][list(SELECTED_MODELS)]
-        pd.testing.assert_frame_equal(fitted[key], reference, rtol=1e-12, atol=1e-12)
-        for model in SELECTED_MODELS:
-            checks.append({'target': target, 'model': model, 'rows': len(reference),
-                           'max_absolute_difference': (fitted[key][model] - reference[model]).abs().max()})
-    return pd.DataFrame(checks)
+def fit_selected(inputs, settings):
+    return study.fit_weekly(inputs, {**settings, 'forecast_models': list(SELECTED_MODELS)})
 
 
 def evaluate(inputs, fitted, settings):

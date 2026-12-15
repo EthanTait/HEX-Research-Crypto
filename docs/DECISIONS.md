@@ -4,6 +4,14 @@ Newest entries at the top. One entry per decision: what was decided, why, and wh
 
 ---
 
+### 2026-12-14: Use only the selected model's required inputs
+
+- **Requested by Hank:** remove the obsolete data requirement from the selected code path and remove the two-sample discussion from the report. Hank explicitly authorized rerunning the 2024 evaluation and updating its results.
+- **Implementation:** the selected model and matched baseline use all valid seven-input observations. Quotes, stale-data controls, common-grid alignment, causal scaling, purged labels and trading settings remain unchanged. Richer feature variants are optional.
+- **Evaluation:** refit 2024 and rebuild its trading schedules from the complete saved input grid under sol_relative_2024_v2. Use the completed December 2025–October 2026 holdout. Earlier runs remain unchanged; no parameter search is introduced.
+- **Completed results:** 515,933 scored residual outcomes, 234 selected-model trades, net P&L $14,357.16, daily Sharpe 1.1361 and daily marked drawdown $8,194.79. Sixteen focused checks passed.
+- **Reporting:** present one development period and one complete holdout, refresh the figures, and verify them against saved numerical sources.
+
 ### 2026-11-30: Edit the report as a concise research document
 
 - **Requested by Hank:** remove checkpoint references from the report, use terse informative research prose, and provide adequate feature explanation/exploration.

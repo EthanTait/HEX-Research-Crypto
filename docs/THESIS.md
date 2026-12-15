@@ -1,6 +1,6 @@
 # Thesis: BTC-relative SOL return prediction
 
-Updated November 30, 2026. Hank selected [Checkpoint31](../research/notebooks/Checkpoint31.ipynb) for presentation after rejecting Checkpoint32's lower entry thresholds. The selected configuration is [sol_relative_btc_long_only_v1.yaml](../config/sol_relative_btc_long_only_v1.yaml). No further tuning is requested.
+Updated December 14, 2026. Hank selected [Checkpoint31](../research/notebooks/Checkpoint31.ipynb) for presentation after rejecting Checkpoint32's lower entry thresholds. The selected configuration is [sol_relative_btc_long_only_v1.yaml](../config/sol_relative_btc_long_only_v1.yaml). No further tuning is requested.
 
 ## Research question
 
@@ -25,7 +25,7 @@ This target is neither raw SOL return, a SOL/BTC price ratio, nor evidence of pr
 
 ## Selected model
 
-Checkpoint15 fitted separate SOL-only Ridge models. Checkpoint31 reuses their saved out-of-sample development forecasts; it does not refit a new model.
+Checkpoint15 fitted separate SOL-only Ridge models. Checkpoint31 retains the historical saved forecasts. The current presentation pipeline refits the same model specification on all valid seven-input observations.
 
 | Feature | Definition |
 |---|---|
@@ -39,7 +39,7 @@ Checkpoint15 fitted separate SOL-only Ridge models. Checkpoint31 reuses their sa
 
 Use 60 calendar days of training, seven-day test blocks, a five-minute purge, training-only feature standardization and clipping to ±5. Fit targets are clipped to ±5; evaluation labels are not clipped. Ridge penalty is alpha = number of training rows (alpha-per-row 1.0), with the fitted model intercept retained. This fitted prediction intercept is distinct from subtracting an intercept in the target.
 
-The inherited matched sample requires a valid one-minute-lagged raw SOL book imbalance, although that imbalance is not one of the seven model inputs. Preserve this eligibility when reproducing the forecasts. The own-history control uses `own_ema3` and `tib` on the same residual target and sample.
+The selected model requires its seven actual inputs. The own-history control uses SOL momentum and SOL flow on the same target and eligible rows. Quote liveness, valid returns, trailing-state warm-up and completed training labels remain required. Current results and sources are in the [project report](../reports/final/HEX_project_report.pdf).
 
 ## Secondary application: long SOL alone
 
@@ -55,6 +55,6 @@ There is **no BTC position**. Relative-target forecasts do not hedge the SOL pos
 
 ## Evidence and limits
 
-The [selected-result summary](../reports/checkpoint31.md) reports median daily IC 0.0522 versus 0.0229 for own-history, $14,406.70 net secondary PnL and positive PnL in both calendar halves. Incremental ranking evidence is clearer than magnitude calibration or profitability inference. PnL is concentrated in five winners, and all headline results use repeatedly inspected 2024 development data.
+The [current project report](../reports/final/HEX_project_report.pdf) reports median daily IC 0.0524 versus 0.0229 for own-history, $14,357.16 net secondary PnL and positive PnL in both calendar halves. Incremental ranking evidence is clearer than magnitude calibration or profitability inference. PnL is concentrated in five winners, and all headline results use repeatedly inspected 2024 development data.
 
 The original execution/TWAP application, subsequent next-minute raw-return proposal and mandatory traded BTC-hedge branch are historical. Their definitions remain in [the decision log](DECISIONS.md), original notebooks and submitted reports. Current evaluation rules: [EVALUATION.md](EVALUATION.md).

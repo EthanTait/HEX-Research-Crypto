@@ -9,10 +9,9 @@ from scipy.stats import spearmanr
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-DEV = ROOT / 'output/presentation/sol_relative_2024'
+DEV = ROOT / 'output/presentation/sol_relative_2024_v2'
 HOLDOUT = ROOT / 'output/holdout/binance2_20251201_20261030_v2'
 FULL = HOLDOUT / 'full_seven_inputs'
-ARCHIVE = ROOT / 'output/checkpoint15/checkpoint15_20261123T231613Z_dc827fb9'
 FEATURES = ['btc_ema3_15', 'gap15', 'gap60', 'own_ema3', 'tib', 'tib_diff', 'btc_vol']
 MODELS = {'relative_seven': 'sol_seven', 'relative_own_history': 'own_history'}
 
@@ -142,7 +141,7 @@ def verify():
             }
         return result
 
-    development_inputs = load_inputs(DEV / 'inputs.csv', FEATURES + ['y5', 'sigma_e', 'book_imbalance_lag1'])
+    development_inputs = load_inputs(DEV / 'inputs.csv', FEATURES + ['y5', 'sigma_e'])
     holdout_inputs = load_inputs(HOLDOUT / 'inputs.csv', ['y5', 'sigma_e'])
     output = {
         'status': 'passed',
@@ -152,9 +151,9 @@ def verify():
         'development_IC': check_ic(DEV, development_inputs, '2024-01-01', '2024-12-31'),
         'holdout_IC': check_ic(FULL, holdout_inputs, '2025-12-01', '2026-10-30'),
     }
-    diagnostic = read_json(ROOT / 'reports/slides/feature-target-correlations.json')
+    diagnostic = read_json(DEV / 'feature_target_correlations.json')
     clock = development_inputs.index
-    complete = development_inputs[FEATURES + ['book_imbalance_lag1']].notna().all(axis=1)
+    complete = development_inputs[FEATURES].notna().all(axis=1)
     complete &= development_inputs.sigma_e.gt(0)
     complete &= clock + pd.Timedelta(minutes=5) < pd.Timestamp('2024-01-01')
     sample = development_inputs.loc[complete, FEATURES + ['y5']].replace([np.inf, -np.inf], np.nan).dropna()
@@ -178,7 +177,7 @@ def verify():
         raise AssertionError('Coefficient feature or refit mismatch')
     grouped = selected.groupby('feature').coefficient
     summary = grouped.agg(['mean', 'std', 'count']).loc[FEATURES]
-    archive = read(ARCHIVE / 'coefficient_summary.csv')
+    archive = read(DEV / 'coefficient_summary.csv')
     archive = archive.loc[archive.target.eq('residual_y5') & archive.model.eq('sol_seven')].set_index('feature').loc[FEATURES]
     error = compare(summary[['mean', 'std']], archive[['mean', 'std']], 1e-12, 'coefficient means and SDs')
     if not summary['count'].eq(53).all():

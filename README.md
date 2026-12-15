@@ -4,13 +4,13 @@ To reproduce the presented research from market data, run the [four consolidated
 
 **Ethan Tait and Hank Rugg · Fordham MSQF · Blockchain, Cryptocurrency and Algorithmic Trading · Fall 2026**
 
-Updated November 30, 2026. **Checkpoint31 is the selected presentation candidate.** We forecast SOL's five-minute BTC-adjusted return and illustrate the signal with an unhedged, long-only SOL strategy. Predicting a BTC-relative return does not hedge the traded position.
+Updated December 14, 2026. **The selected specification now uses all valid seven-input observations.** We forecast SOL's five-minute BTC-adjusted return and illustrate the signal with an unhedged, long-only SOL strategy. Predicting a BTC-relative return does not hedge the traded position.
 
 ## Start here
 
 - [Paper reproduction notebooks](python/notebooks/presentation/README.md) and [run configuration](config/presentation.yaml).
 - [Archived checkpoint research](research/notebooks/README.md).
-- [Results and interpretation](reports/checkpoint31.md).
+- [Current project report](reports/final/HEX_project_report.pdf) and [report build guide](reports/final/README.md).
 - [Target, features and hypothesis](docs/THESIS.md), [evaluation](docs/EVALUATION.md), and [remaining work](docs/PREDICTION_PLAN.md).
 - [Architecture](docs/ARCHITECTURE.md), [data conventions](docs/DATA.md), and [setup](docs/SETUP.md).
 
@@ -21,7 +21,7 @@ Updated November 30, 2026. **Checkpoint31 is the selected presentation candidate
 | Instruments | Binance USD-M perpetuals; SOLUSDT forecast, BTCUSDT reference |
 | Data frequency | One-minute bars; forecast horizon is five minutes |
 | Target | Sum of five future SOL-minus-lagged-beta-BTC log returns, divided by decision-time residual volatility; no intercept subtraction |
-| Forecast source | Checkpoint15 SOL-only Ridge; 60-day training, weekly refit, five-minute purge |
+| Forecast source | SOL-only Ridge; 60-day training, weekly refit, five-minute purge |
 | Features | BTC momentum, residual gaps, own momentum, own/relative trade imbalance, BTC volatility |
 | Position | Long SOL only; no BTC position |
 | Entry | Score > 3, ramp 1.5; checks every five minutes, entry one minute later |
@@ -29,24 +29,24 @@ Updated November 30, 2026. **Checkpoint31 is the selected presentation candidate
 | Sizing | Fixed $100k SOL entry-notional cap; no compounding |
 | Costs | Observed SOL ask/bid and 5 bps on each actual fill notional |
 | Evaluation period | January–December 2024, repeatedly inspected development |
-| Status | Run, reviewed and selected by Hank; no further tuning requested |
+| Status | Refit and evaluated on the full seven-input sample; model and trading parameters unchanged |
 
 ## Saved development results
 
 | Metric | Relative seven-feature model | Relative own-history control |
 |---|---:|---:|
-| Median daily rank IC | 0.0522 | 0.0229 |
+| Median daily rank IC | 0.0524 | 0.0229 |
 | Days with positive IC | 81.3% | 69.0% |
-| Trades | 233 | 110 |
-| Gross PnL | $24,278.35 | $14,327.29 |
-| Net PnL after modeled costs | **$14,406.70** | $10,279.03 |
-| January–June net | $6,647.37 | $11,117.71 |
-| July–December net | $7,759.33 | −$838.68 |
-| Daily marked maximum drawdown | $8,146.90 | $2,076.55 |
+| Trades | 234 | 110 |
+| Gross PnL | $24,334.92 | $14,314.18 |
+| Net PnL after modeled costs | **$14,357.16** | $10,263.34 |
+| January–June net | $6,598.38 | $11,103.16 |
+| July–December net | $7,758.77 | −$839.83 |
+| Daily marked maximum drawdown | $8,194.79 | $2,080.83 |
 
-Paired daily IC improvement over own-history is 0.0267, with a seven-day block 95% interval [0.0185, 0.0360]. Squared-error improvement over own-history is small and its interval includes zero. Trading PnL intervals also include zero. The five best trades contribute $19,912.78; excluding them leaves −$5,506.08. These are development findings, not independently validated profitability or causal BTC leadership.
+Paired daily IC improvement over own-history is 0.0269, with a seven-day block 95% interval [0.0186, 0.0364]. Squared-error improvement over own-history is small and its interval includes zero. Trading PnL intervals also include zero. The five best trades contribute $19,912.78; excluding them leaves −$5,555.62. These remain inspected development findings. The complete December 2025–October 2026 holdout retains stronger ranking (IC 0.0614 versus 0.0294) but loses $16,175.41 after modeled costs, with Sharpe −2.87 and daily marked drawdown $16,628.98.
 
-Checkpoint32 tested more participation. Thresholds 2.5 and 2.0 produced $5,561.08 and −$19,858.86 net, respectively, versus $14,406.70 at 3.0. Hank retained Checkpoint31. See [the comparison](reports/checkpoint31.md#rejected-participation-extension).
+The updated fixed participation comparisons at thresholds 2.5 and 2.0 produce $3,983.31 and −$19,579.98 net, versus $14,357.16 at 3.0. The selected threshold remains unchanged; see [the report](reports/final/HEX_project_report.pdf).
 
 ## Scope and interpretation
 
@@ -54,7 +54,7 @@ The original parent-order/TWAP proposal evolved into prediction research because
 
 The position retains SOL and broad crypto exposure. Funding, market impact, margin and liquidation are not modeled; daily marks can miss intraday drawdown. Dollar PnL uses a fixed reference notional cap and is not a compounded portfolio return. The five-minute forecast and delayed ten-minute trade remain different horizons.
 
-2023 supplied survey/setup evidence; 2024 informed repeated development and selection. The separate 2025 holdout and reserved ticks are not opened by this documentation. Prior EDA exposure must be disclosed before calling any evaluation untouched.
+2023 supplied survey/setup evidence; 2024 informed repeated development and selection. The completed later evaluation covers December 2025–October 2026. Reserved tick data remain outside the current report. Neither chronological fitting nor a new date range removes research-selection risk.
 
 ## Repository
 

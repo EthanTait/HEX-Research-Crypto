@@ -17,7 +17,7 @@ from verify_plots import verify, FEATURES
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 FIGURES = HERE / 'figures'
-DEVELOPMENT = ROOT / 'output/presentation/sol_relative_2024'
+DEVELOPMENT = ROOT / 'output/presentation/sol_relative_2024_v2'
 HOLDOUT = ROOT / 'output/holdout/binance2_20251201_20261030_v2'
 FULL = HOLDOUT / 'full_seven_inputs'
 FIGURES.mkdir(exist_ok=True)
@@ -97,7 +97,7 @@ for model, arm in [('sol_seven', 'relative_seven'), ('own_history', 'relative_ow
     rolling_values.append(rolling)
     axes[1].plot(ic.index, rolling,
                  color=COLORS[arm], label=LABELS[arm], lw=1.35)
-axes[0].set_title('Extended holdout: December 1, 2025 - October 30, 2026')
+axes[0].set_title('Holdout: December 1, 2025 - October 30, 2026')
 axes[0].set_ylabel('Cumulative net P&L ($)')
 axes[1].set_ylabel('30-day median daily IC')
 axes[0].legend(loc='lower left', frameon=False)
@@ -143,21 +143,19 @@ summary_files = [
     DEVELOPMENT / 'pnl_summary.csv', DEVELOPMENT / 'paired_pnl.csv',
     DEVELOPMENT / 'concentration.csv', DEVELOPMENT / 'cost_stress.csv',
     DEVELOPMENT / 'feature_distributions.csv',
-    HOLDOUT / 'forecast_quality.csv', HOLDOUT / 'paired_forecasts.csv',
-    HOLDOUT / 'forecast_coverage.csv', HOLDOUT / 'comparison.csv',
-    HOLDOUT / 'pnl_summary.csv', HOLDOUT / 'paired_pnl.csv',
-    HOLDOUT / 'original_pipeline_parity.csv', HOLDOUT / 'notebook_complete.json',
     FULL / 'forecast_quality.csv', FULL / 'paired_forecasts.csv',
     FULL / 'forecast_coverage.csv',
     FULL / 'pnl_summary.csv', FULL / 'paired_pnl.csv',
     FULL / 'concentration.csv', FULL / 'cost_stress.csv',
-    ROOT / 'reports/slides/sharpe.json',
-    ROOT / 'reports/slides/feature-target-correlations.json',
+    DEVELOPMENT / 'feature_target_correlations.json',
     ROOT / 'python/notset/presentation.py', ROOT / 'python/notset/holdout.py',
     ROOT / 'python/notset/features/base.py',
-    ROOT / 'config/presentation.yaml', ROOT / 'config/holdout_binance2.yaml',
+    ROOT / 'config/presentation.yaml', HERE / 'holdout_v2_settings.json',
+    FULL / 'run.json', HERE / 'HEX_project_report.tex', HERE / 'README.md',
     ROOT / 'docs/DATA.md', ROOT / 'docs/THESIS.md',
-    ROOT / 'output/checkpoint15/checkpoint15_20261123T231613Z_dc827fb9/coefficient_summary.csv',
+    ROOT / 'output/checkpoint22/checkpoint22_20261124T000313Z_444d42a1/pnl_summary.csv',
+    ROOT / 'reports/frozen/sol_long_10m_v1.md',
+    DEVELOPMENT / 'coefficient_summary.csv',
 ]
 sources.extend(summary_files)
 sources.extend(ROOT / name for name in audit['source_sha256'])
@@ -167,8 +165,7 @@ manifest = {
     'scope': 'Document and figures from existing saved results; no fitting or trade simulation.',
     'plot_validation': 'plot_audit.json; all checks passed before figure generation',
     'development_run': str(DEVELOPMENT.relative_to(ROOT)),
-    'holdout_run': str(HOLDOUT.relative_to(ROOT)),
-    'extended_holdout_run': str(FULL.relative_to(ROOT)),
+    'holdout_run': str(FULL.relative_to(ROOT)),
     'sources': {
         str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
         for p in dict.fromkeys(sources)

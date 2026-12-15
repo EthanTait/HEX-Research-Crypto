@@ -12,7 +12,7 @@ def feature_target_correlations(inputs, settings):
     cutoff = pd.Timestamp(settings['start'])
     horizon = pd.Timedelta(minutes=settings['forecast_horizon_minutes'])
     # keep complete forward outcomes outside the evaluation period
-    eligible = (clock + horizon < cutoff) & inputs[FEATURES + ['book_imbalance_lag1']].notna().all(axis=1)
+    eligible = (clock + horizon < cutoff) & inputs[FEATURES].notna().all(axis=1)
     eligible &= inputs['sigma_e'].gt(0)
     sample = inputs.loc[eligible, FEATURES + ['y5']].replace([np.inf, -np.inf], np.nan).dropna()
     if len(sample) < 30:
