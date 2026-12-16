@@ -1,0 +1,19 @@
+# binance usd-m futures (usdt-margined), bps per side.
+# confirmed 2026-12-14 from binance's futures fee faq: the regular row and the 10% bnb discount.
+# the vip rows are the published schedule as recalled and were NOT confirmed that day (the live table
+# is rendered by script): check https://www.binance.com/en/fee/futureFee before quoting them.
+# two points agree with a dated binance notice: its 20%-off promo gave vip 1 taker 3.2 and vip 9 taker 1.36.
+# maker rates are listed for reference only: minute bars cannot say whether a resting order fills.
+typical: Regular
+tiers:
+  - {name: Regular, maker_bps: 2.0, taker_bps: 5.0, confirmed: true}
+  - {name: Regular + BNB, maker_bps: 1.8, taker_bps: 4.5, confirmed: true}
+  - {name: VIP 1, maker_bps: 1.6, taker_bps: 4.0, confirmed: false}
+  - {name: VIP 2, maker_bps: 1.4, taker_bps: 3.5, confirmed: false}
+  - {name: VIP 3, maker_bps: 1.2, taker_bps: 3.2, confirmed: false}
+  - {name: VIP 4, maker_bps: 1.0, taker_bps: 3.0, confirmed: false}
+  - {name: VIP 5, maker_bps: 0.8, taker_bps: 2.7, confirmed: false}
+  - {name: VIP 6, maker_bps: 0.6, taker_bps: 2.5, confirmed: false}
+  - {name: VIP 7, maker_bps: 0.4, taker_bps: 2.2, confirmed: false}
+  - {name: VIP 8, maker_bps: 0.2, taker_bps: 2.0, confirmed: false}
+  - {name: VIP 9, maker_bps: 0.0, taker_bps: 1.7, confirmed: false}

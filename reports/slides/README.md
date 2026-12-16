@@ -1,5 +1,16 @@
 # Research presentation
 
+## Final deck, light style (Ethan, 15 December 2026)
+
+[HEX_Final_Deck.pptx](HEX_Final_Deck.pptx) ([PDF](HEX_Final_Deck.pdf)) is a 14-slide, roughly 12-minute results deck with a 4-slide appendix and speaker notes, built for the class presentation on 16 December. It leads with the holdout result and keeps method to three slides; the Google Slides deck below remains the technical backup.
+
+- Every reported figure comes from `reports/final/HEX_project_report.tex` as pushed on 15 December (the rerun 2024 numbers: 234 trades, $14,357.16). 40 figures were checked against the report.
+- Derived on the slides, not in the report: the 2.1x accuracy ratio, the 3 bps earned against 11 bps paid per round trip, and the fee-tier chart with its 1.1 bps break-even (slide 12). All three are arithmetic on the report's holdout totals. The VIP fee rates on slide 12 are not confirmed; see `reports/robustness/README.md`.
+- Slide 13 and appendix A3-A4 summarise the in-sample robustness pass in `reports/robustness/`.
+- `generator/build_deck.js` and `generator/numbers.json` generated the file. Edit the PowerPoint directly for small changes.
+
+## Google Slides deck (Hank)
+
 Native Google Slides: [HEX Research | BTC-Relative SOL Forecasting](https://docs.google.com/presentation/d/15k487FnVGdkkOw0j9sdqUXw90DyzqaLPMq0h-ZEqe8I/edit).
 
 The deck has 22 slides with native speaker notes: 20 main slides ending in the holdout conclusion, followed by two unnumbered appendices. It follows the navy/teal design of the existing portfolio-management reference, copied without changing that example. It is stored in the ChatGPT Drive folder. The pre-existing blank “Crytpo” deck was left intact.

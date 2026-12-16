@@ -4,6 +4,31 @@ Newest entries at the top. One entry per decision: what was decided, why, and wh
 
 ---
 
+### 2026-12-15: Present the original strategy; the robustness pass is supporting evidence and 2025 stays closed
+
+- **Decided (Ethan):** stick with the selected model and results Hank finalized (five-minute BTC-relative SOL forecast, long-only application, one 2024 development year and the December 2025-October 2026 holdout). "Our results are not that bad and aren't much better when doing a lot more."
+- **Why:** the robustness pass reached the same conclusion by another route. On three coins, hedged, at 60 minutes, the forecast is stable and one feature (the hour-long gap against Bitcoin) carries it; a standalone hedged trade loses at every taker fee tier in 2023 and all but the top tier in 2024; the only positive use is one-sided (waiting when the coin has fallen behind) and thin on 2023. None of it has an out-of-sample test, and the presentation is on 2026-12-16.
+- **Consequence:** the frozen-design-then-2025 plan of 2026-12-14 is not carried out. No 2025 row was read; that period remains unopened. The robustness code, summary and figures are on branch `final-ethan` (`reports/robustness/`) as backup material for the deck and the paper.
+- **From the code audit (kept, because it touches the headline metric):** a within-day rank IC is biased upward for trailing-sum features scored against a forward sum, by roughly sqrt(a*h)/1440 a day. At five minutes that is a few percent of the reported IC; at 60-120 minutes it was a fifth to a half, which is why `python/notset/eval/robust.py` now scores with `causal_ic`. The trading-side numbers do not have this problem.
+- **Deck:** about twelve minutes of results, in the light style of Ethan's JPM capstone deck, built as a PowerPoint (`reports/slides/HEX_Final_Deck.pptx`, generator in `reports/slides/generator/`) beside Hank's Google Slides, which become the technical backup.
+
+### 2026-12-14: Research runs on Windows from the course files; q stays as the original path (changes D4 for this machine)
+
+- **Decided (Ethan):** move the robustness work out of WSL. Everything now runs from PowerShell in the Windows clone with plain `python`.
+- **How:** `notset.io.bars` gained a second backend, chosen by a top-level `backend:` line in `config/local.yaml`. `q` (default, unchanged) reads the HDB through PyKX; `csv` reads the course's `.csv.gz` files directly, one file per (file date, symbol), the same unit the q loader appends. Nothing else in the package changed.
+- **Parity, checked before any result was used:** the 2023 and the 2023-11 to 2024-12 feature panels built through `csv` on Windows match the q-built panels from WSL on every one of 29 columns: identical non-missing counts, sums equal to within 2e-11 relative (`output/wsl_reference/panel_summary.json`).
+- **Reverses for this machine:** D4 of 2026-11-05 ("no CSV backend, one code path"). The reason then was that the q -> Python claim should hold from the first figure; that claim is now backed by the parity check instead, and Hank's holdout notebook already reads the raw files directly.
+- **Where:** branch `final-ethan`. The WSL worktree used for the first run is retired; its results were kept only as the reference for the parity check.
+
+### 2026-12-14: Robustness pass before the presentation; scope widened back to three coins and a hedge
+
+- **Decided (Ethan), five answers on 2026-12-14:** (1) universe is SOL, XRP and DOGE hedged with BTC, not SOL alone; (2) lengthen the horizon, profiled at 5/15/60/120 minutes and picked on 2023 only; (3) headline application is a timing aid for a desk already holding hedged alt inventory, provided a real-life case with clear intuition can be shown, with the standalone hedged trade reported as the cost diagnosis; (4) freeze the design, open January-November 2025 once, then ask Hank to rerun the frozen spec on his December 2025-October 2026 archive; (5) Ethan runs research code in his own sessions.
+- **Also asked for:** results under several Binance fee tiers in one chart, the tier we would actually pay drawn as the result, the other tiers noted (`config/fees_binance_usdm.yaml`; only the regular tier and the BNB discount were confirmed that day).
+- **Method, taken from the JPM capstone's five feature checks:** direction and reason registered before measuring; mean daily rank IC; stability read off the cumulative-IC line (slope = mean IC, straightness = stability) by year, coin and month; distinctness; with/without. Pass or fail uses 2023, 2024 is the check. Weights compared four ways (free weekly ridge, sign-constrained ridge, averaged-shrunk-capped, equal). IC stays the fitting metric (Lecture 9: continuous target, threshold at the end); quintile landing is a diagnostic.
+- **Why:** the SOL-only long trade lost on the later archive while the forecast held; Lecture 9 says to lengthen the horizon when fees are high and to prefer BTC-hedged returns for alts; the saved 2024 tables show the hedged move growing from 1.5 bps at 5 minutes to 9 bps at two hours on strong signals.
+- **Ruled out:** the market-making desk as a headline (Lecture 9: minute bars cannot simulate fills); optimising on quintile landing; tuning anything on the later archive, which has already been looked at.
+- **Status:** in-sample checks on branch `final-ethan` (`python/scripts/robust_features.py`, `robust_strategy.py`, `python/notset/eval/robust.py`). Nothing is frozen and no 2025 row has been read. Hank's deck, report and `main` are untouched.
+
 ### 2026-12-14: Use only the selected model's required inputs
 
 - **Requested by Hank:** remove the obsolete data requirement from the selected code path and remove the two-sample discussion from the report. Hank explicitly authorized rerunning the 2024 evaluation and updating its results.

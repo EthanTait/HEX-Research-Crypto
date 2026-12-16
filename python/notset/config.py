@@ -17,5 +17,11 @@ def paths():
     return {k: (Path(v) if Path(v).is_absolute() else ROOT / v) for k, v in cfg.items()}
 
 
+def backend():
+    # "q" reads the hdb through pykx (the original path). "csv" reads the course files directly,
+    # for a machine without q. set as a top-level `backend:` line in config/local.yaml
+    return yaml.safe_load((ROOT / "config" / "local.yaml").read_text()).get("backend", "q")
+
+
 def load(name):
     return yaml.safe_load((ROOT / "config" / f"{name}.yaml").read_text())

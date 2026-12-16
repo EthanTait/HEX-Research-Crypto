@@ -25,6 +25,6 @@ def append(line):
     h, dirty = git_state()
     line.setdefault("git_hash", h)
     line.setdefault("dirty", dirty)
-    with open(PATH, "a") as f:
+    with open(PATH, "a", newline="\n") as f:  # lf on windows too
         f.write(json.dumps(line, default=float) + "\n")
     return line["run_id"]

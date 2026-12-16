@@ -1,11 +1,12 @@
 # data access through q/lib only (d4: pykx on the hdb, no csv backend). never reads data/raw
 import datetime as dt
 import os
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import pandas as pd
 
-from .config import ROOT, paths
+from .config import ROOT, backend, paths
 
 _q = None
 
@@ -39,12 +40,40 @@ def guard(d1):
         raise PermissionError(f"{d1} is in the 2025 holdout; only /holdout may read it")
 
 
+RAW = {"l1bar": ("level1_1min", "level1"), "tradebar": ("trade_1min", "trade"), "bookbar": ("book_1min", "book")}
+KEYS = ["date", "sym", "ts_end", "carryover"]
+
+
+def _read_file(tbl, sym, day, cols):
+    # one course file is one (file date, sym) slice, the same unit the q loader appends
+    ds, suf = RAW[tbl]
+    s = day.strftime("%Y%m%d")
+    p = paths()["raw_fordham"] / "binance" / "futures" / "latest" / ds / s / f"{sym}.{s}.{suf}.1min.csv.gz"
+    if not p.is_file():
+        return None
+    df = pd.read_csv(p, usecols=["ts_end", "carryover"] + cols)
+    df["ts_end"] = pd.to_datetime(df["ts_end"].astype("int64"), unit="ms")  # the text is 1705276860000.0
+    df["sym"], df["date"] = sym, day.date()
+    return df[KEYS + cols]
+
+
+def _bars_csv(tbl, syms, d0, d1, cols):
+    # the rows q's `bars` returns, read straight from the files. a missing file is simply absent
+    cols = [c for c in cols if c not in KEYS]
+    jobs = [(tbl, s, d, cols) for d in pd.date_range(_date(d0), _date(d1)) for s in syms]
+    with ThreadPoolExecutor(8) as ex:
+        parts = [p for p in ex.map(lambda j: _read_file(*j), jobs) if p is not None]
+    return pd.concat(parts, ignore_index=True)
+
+
 def bars(tbl, syms, d0, d1, cols):
     # long rows as stored for file dates d0..d1; always has date, sym, ts_end, carryover
     guard(d1)
-    kx = q()
     syms = [syms] if isinstance(syms, str) else list(syms)
     cols = [cols] if isinstance(cols, str) else list(cols)
+    if backend() == "csv":
+        return _bars_csv(tbl, syms, d0, d1, cols)
+    kx = q()
     r = kx.q("bars", kx.SymbolAtom(tbl), kx.SymbolVector(syms), kx.DateAtom(_date(d0)), kx.DateAtom(_date(d1)), kx.SymbolVector(cols))
     df = r.pd()
     df["sym"] = df["sym"].astype(str)

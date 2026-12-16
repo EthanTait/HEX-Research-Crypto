@@ -141,5 +141,6 @@ VERSION = 2  # bump when build() changes its columns, so cached panels are rebui
 def dataset(name, d0, d1, **kw):
     # cache key carries every parameter and the build version, so a different hedge or window
     # never returns a stale panel
+    io.guard(d1)  # a cached panel is still protected data: refuse 2025 here, before the lookup
     key = "_".join([name, f"v{VERSION}", str(d0), str(d1)] + [f"{k}={kw[k]}" for k in sorted(kw)])
     return io.cached(key, lambda: build(d0, d1, **kw))

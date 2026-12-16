@@ -1,0 +1,121 @@
+{
+ "fee_tiers": [
+  {
+   "label": "Regular 5.0",
+   "bps": 5.0,
+   "net": -16175,
+   "kind": "typical"
+  },
+  {
+   "label": "With BNB 4.5",
+   "bps": 4.5,
+   "net": -14117,
+   "kind": "other"
+  },
+  {
+   "label": "VIP 1 4.0",
+   "bps": 4.0,
+   "net": -12058,
+   "kind": "other"
+  },
+  {
+   "label": "VIP 3 3.2",
+   "bps": 3.2,
+   "net": -8765,
+   "kind": "other"
+  },
+  {
+   "label": "VIP 5 2.7",
+   "bps": 2.7,
+   "net": -6706,
+   "kind": "other"
+  },
+  {
+   "label": "VIP 7 2.2",
+   "bps": 2.2,
+   "net": -4648,
+   "kind": "other"
+  },
+  {
+   "label": "VIP 9 1.7",
+   "bps": 1.7,
+   "net": -2589,
+   "kind": "other"
+  },
+  {
+   "label": "No fees",
+   "bps": 0.0,
+   "net": 4410,
+   "kind": "none"
+  }
+ ],
+ "breakeven_bps": 1.07,
+ "monthly_volume_musd": 3.7,
+ "robust": {
+  "simple": "At a one-hour horizon one input, how far the coin has drifted from the path Bitcoin implies over the past hour, forecasts about as well as all seven together (0.045 against 0.039 in 2023; 0.039 against 0.045 in 2024).",
+  "onesided": "Coins that fall behind Bitcoin recover about 6 to 13 bps over the next hour. Coins that run ahead do not give it back.",
+  "hedged": "Buying the laggard and shorting Bitcoin earns 5 to 8 bps a round trip and costs about 22 at the regular fee tier. Break-even: 0.9 to 1.8 bps a side.",
+  "checked": "A separate refit from the raw files reproduces the 2024 headline exactly. A code audit found no look-ahead, and one flaw in the accuracy measure that does not change the result.",
+  "checks": [
+   [
+    "60-minute gap",
+    "A coin behind Bitcoin catches up",
+    "0.045",
+    "0.039",
+    "Yes, most of it",
+    "Keep"
+   ],
+   [
+    "15-minute gap",
+    "The same, over a shorter window",
+    "0.033",
+    "0.030",
+    "Yes, a little",
+    "Keep"
+   ],
+   [
+    "Own momentum",
+    "A coin's last move partly bounces back",
+    "0.019",
+    "0.014",
+    "Yes, a little",
+    "Keep"
+   ],
+   [
+    "BTC momentum",
+    "Bitcoin moved, the coin follows",
+    "0.000",
+    "0.000",
+    "Barely",
+    "Weak"
+   ],
+   [
+    "Trading flow",
+    "One-sided flow reverses",
+    "0.009",
+    "0.002",
+    "No, makes it worse",
+    "Drop"
+   ],
+   [
+    "Relative flow",
+    "Coin-specific flow reverses",
+    "0.004",
+    "0.005",
+    "No, makes it worse",
+    "Drop"
+   ],
+   [
+    "BTC volatility",
+    "None we can state",
+    "0.034",
+    "0.018",
+    "Not reliably",
+    "Drop"
+   ]
+  ],
+  "checks_note": "Accuracy: mean daily IC under the stricter measure (nothing taken from the day being scored, one-minute delay), three coins pooled. \"Adds to the others\": change in the seven-feature model's 2023 accuracy when that feature is removed. In-sample only.",
+  "bias": "At five minutes it is a few percent of the reported figure. At one to two hours it was about a fifth of the model's figure and up to half for a single feature.",
+  "did": "Rescored the 2024 headline with a stricter measure: nothing taken from the day being scored, and a one-minute delay before the outcome starts. The model still beats the baseline, by 1.9 times instead of 2.3. The longer-horizon tests use the stricter measure throughout."
+ }
+}

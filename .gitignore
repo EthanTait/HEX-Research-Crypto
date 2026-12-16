@@ -44,6 +44,7 @@ build/
 
 # ---- local config / claude ----
 config/local.yaml
+_local/
 .claude/settings.local.json
 experiments/runs/
 
