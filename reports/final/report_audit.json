@@ -1,0 +1,607 @@
+{
+ "report": "reports/final/HEX_project_report.tex",
+ "report_sha256": "1c7386a9d907414dfe0ed34f91fed77300922cadbb16bbcf5447cf2ac12d0ad4",
+ "scope": "arithmetic between printed figures, agreement with machine-written records in the repo, latex references, and the saved holdout tables where that run exists; no market data",
+ "saved_holdout_tables": "output/holdout/binance2_20251201_20261030_v2/full_seven_inputs is not on this machine",
+ "checks": 99,
+ "passed": 98,
+ "failed": [
+  "every reference in the list is cited in the text"
+ ],
+ "results": [
+  {
+   "section": "arithmetic",
+   "check": "2024 model: gross - spread - fees = net",
+   "pass": true,
+   "detail": "14,357.1600 against 14,357.1600"
+  },
+  {
+   "section": "arithmetic",
+   "check": "2024 baseline: gross - spread - fees = net",
+   "pass": true,
+   "detail": "10,263.3300 against 10,263.3400"
+  },
+  {
+   "section": "arithmetic",
+   "check": "2024 model: january-june + july-december = full year",
+   "pass": true,
+   "detail": "14,357.1500 against 14,357.1600"
+  },
+  {
+   "section": "arithmetic",
+   "check": "2024 baseline: january-june + july-december = full year",
+   "pass": true,
+   "detail": "10,263.3300 against 10,263.3400"
+  },
+  {
+   "section": "arithmetic",
+   "check": "2024 model: five best trades + the rest = net",
+   "pass": true,
+   "detail": "14,357.1600 against 14,357.1600"
+  },
+  {
+   "section": "arithmetic",
+   "check": "holdout: gross - spread - fees = net",
+   "pass": true,
+   "detail": "-16,175.4200 against -16,175.4100"
+  },
+  {
+   "section": "arithmetic",
+   "check": "holdout: spread + fees = the costs quoted in the text",
+   "pass": true,
+   "detail": "22,902.1300 against 22,902.1200"
+  },
+  {
+   "section": "arithmetic",
+   "check": "holdout: five best trades + the rest = net",
+   "pass": true,
+   "detail": "-16,175.4100 against -16,175.4100"
+  },
+  {
+   "section": "arithmetic",
+   "check": "2024 has the 366 calendar days quoted",
+   "pass": true,
+   "detail": "366"
+  },
+  {
+   "section": "arithmetic",
+   "check": "1 dec 2025 to 30 oct 2026 is the 334 calendar days quoted",
+   "pass": true,
+   "detail": "334"
+  },
+  {
+   "section": "arithmetic",
+   "check": "2024 mean daily net = net / 366",
+   "pass": true,
+   "detail": "39.2272 against 39.2300"
+  },
+  {
+   "section": "arithmetic",
+   "check": "holdout mean daily net = net / 334",
+   "pass": true,
+   "detail": "-48.4294 against -48.4300"
+  },
+  {
+   "section": "arithmetic",
+   "check": "2024 mean daily edge over baseline = difference of nets / 366",
+   "pass": true,
+   "detail": "11.1853 against 11.1900"
+  },
+  {
+   "section": "arithmetic",
+   "check": "holdout mean daily edge over baseline = difference of nets / 334",
+   "pass": true,
+   "detail": "39.7519 against 39.7500"
+  },
+  {
+   "section": "arithmetic",
+   "check": "2024 drawdown as % of the 100,000 budget",
+   "pass": true,
+   "detail": "8.1948 against 8.1900"
+  },
+  {
+   "section": "arithmetic",
+   "check": "holdout drawdown as % of the 100,000 budget",
+   "pass": true,
+   "detail": "16.6290 against 16.6300"
+  },
+  {
+   "section": "arithmetic",
+   "check": "2024 net with 0.5 bps extra slippage = net - bps x value traded",
+   "pass": true,
+   "detail": "13,425.2570 against 13,425.2500"
+  },
+  {
+   "section": "arithmetic",
+   "check": "2024 net with 1 bps extra slippage = net - bps x value traded",
+   "pass": true,
+   "detail": "12,493.3540 against 12,493.3500"
+  },
+  {
+   "section": "arithmetic",
+   "check": "2024 net with 2 bps extra slippage = net - bps x value traded",
+   "pass": true,
+   "detail": "10,629.5480 against 10,629.5400"
+  },
+  {
+   "section": "arithmetic",
+   "check": "holdout net with 0.5 bps extra slippage = net - bps x value traded",
+   "pass": true,
+   "detail": "-18,233.9280 against -18,233.9300"
+  },
+  {
+   "section": "arithmetic",
+   "check": "holdout net with 1 bps extra slippage = net - bps x value traded",
+   "pass": true,
+   "detail": "-20,292.4460 against -20,292.4400"
+  },
+  {
+   "section": "arithmetic",
+   "check": "holdout net with 2 bps extra slippage = net - bps x value traded",
+   "pass": true,
+   "detail": "-24,409.4820 against -24,409.4800"
+  },
+  {
+   "section": "arithmetic",
+   "check": "threshold table: gross rises as the threshold falls",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "section": "arithmetic",
+   "check": "0.05236 in the appendix rounds to 0.0524 in the body",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "section": "arithmetic",
+   "check": "0.02285 in the appendix rounds to 0.0229 in the body",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "section": "arithmetic",
+   "check": "0.03417 in the appendix rounds to 0.0342 in the body",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "section": "arithmetic",
+   "check": "0.026881 in the appendix rounds to 0.0269 in the body",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "section": "arithmetic",
+   "check": "0.018560 in the appendix rounds to 0.0186 in the body",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "section": "arithmetic",
+   "check": "0.036367 in the appendix rounds to 0.0364 in the body",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "section": "arithmetic",
+   "check": "0.03130 in the appendix rounds to 0.0313 in the body",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "section": "arithmetic",
+   "check": "0.02448 in the appendix rounds to 0.0245 in the body",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "section": "arithmetic",
+   "check": "0.04180 in the appendix rounds to 0.0418 in the body",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "section": "arithmetic",
+   "check": "2.129671 in the appendix rounds to 2.1297 in the body",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "section": "arithmetic",
+   "check": "2.130073 in the appendix rounds to 2.1301 in the body",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "section": "arithmetic",
+   "check": "ema weights 1/2, 1/8, 1/3 are 2/(span+1) for spans 3, 15, 5",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "section": "arithmetic",
+   "check": "position weight reaches 1 at the stated score of 4.5",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "section": "arithmetic",
+   "check": "60 days before 1 jan 2024 is the 2 nov 2023 in the worked example",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "section": "arithmetic",
+   "check": "366 days refit every 7 gives the 53 fits quoted",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "section": "arithmetic",
+   "check": "beta minimum of 2,520 pairs is a quarter of the 10,080-minute window",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "section": "arithmetic",
+   "check": "no figure from the superseded 2024 run remains",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "section": "records",
+   "check": "plot audit status is passed",
+   "pass": true,
+   "detail": "passed"
+  },
+  {
+   "section": "records",
+   "check": "plot audit, development_PnL relative_seven: net",
+   "pass": true,
+   "detail": "report 14,357.16, record 14357.15501663384"
+  },
+  {
+   "section": "records",
+   "check": "plot audit, development_PnL relative_seven: max drawdown",
+   "pass": true,
+   "detail": "report 8,194.79, record 8194.785770412045"
+  },
+  {
+   "section": "records",
+   "check": "plot audit, development_PnL relative_seven: trades",
+   "pass": true,
+   "detail": "report 234, record 234"
+  },
+  {
+   "section": "records",
+   "check": "plot audit, development_PnL relative_seven: calendar days",
+   "pass": true,
+   "detail": "report 366, record 366"
+  },
+  {
+   "section": "records",
+   "check": "plot audit, development_PnL relative_own_history: net",
+   "pass": true,
+   "detail": "report 10,263.34, record 10263.336827922269"
+  },
+  {
+   "section": "records",
+   "check": "plot audit, development_PnL relative_own_history: max drawdown",
+   "pass": true,
+   "detail": "report 2,080.83, record 2080.833885838277"
+  },
+  {
+   "section": "records",
+   "check": "plot audit, development_PnL relative_own_history: trades",
+   "pass": true,
+   "detail": "report 110, record 110"
+  },
+  {
+   "section": "records",
+   "check": "plot audit, development_PnL relative_own_history: calendar days",
+   "pass": true,
+   "detail": "report 366, record 366"
+  },
+  {
+   "section": "records",
+   "check": "plot audit, holdout_PnL relative_seven: net",
+   "pass": true,
+   "detail": "report -16,175.41, record -16175.409063786821"
+  },
+  {
+   "section": "records",
+   "check": "plot audit, holdout_PnL relative_seven: max drawdown",
+   "pass": true,
+   "detail": "report 16,628.98, record 16628.98081739541"
+  },
+  {
+   "section": "records",
+   "check": "plot audit, holdout_PnL relative_seven: trades",
+   "pass": true,
+   "detail": "report 468, record 468"
+  },
+  {
+   "section": "records",
+   "check": "plot audit, holdout_PnL relative_seven: calendar days",
+   "pass": true,
+   "detail": "report 334, record 334"
+  },
+  {
+   "section": "records",
+   "check": "plot audit, holdout baseline net",
+   "pass": true,
+   "detail": "report -29,452.54, record -29452.535375626885"
+  },
+  {
+   "section": "records",
+   "check": "plot audit, development_IC: scored rows",
+   "pass": true,
+   "detail": "report 515,933, record 515933"
+  },
+  {
+   "section": "records",
+   "check": "plot audit, development_IC: defined-ic days",
+   "pass": true,
+   "detail": "report 364, record 364"
+  },
+  {
+   "section": "records",
+   "check": "plot audit, development_IC: model median ic",
+   "pass": true,
+   "detail": "report 0.0524, record 0.05235630302633056"
+  },
+  {
+   "section": "records",
+   "check": "plot audit, development_IC: baseline median ic",
+   "pass": true,
+   "detail": "report 0.0229, record 0.0228541343636222"
+  },
+  {
+   "section": "records",
+   "check": "plot audit, holdout_IC: scored rows",
+   "pass": true,
+   "detail": "report 477,382, record 477382"
+  },
+  {
+   "section": "records",
+   "check": "plot audit, holdout_IC: defined-ic days",
+   "pass": true,
+   "detail": "report 333, record 333"
+  },
+  {
+   "section": "records",
+   "check": "plot audit, holdout_IC: model median ic",
+   "pass": true,
+   "detail": "report 0.0614, record 0.06140451135119856"
+  },
+  {
+   "section": "records",
+   "check": "plot audit, holdout_IC: baseline median ic",
+   "pass": true,
+   "detail": "report 0.0294, record 0.029412276272638243"
+  },
+  {
+   "section": "records",
+   "check": "plot audit, heatmap observations",
+   "pass": true,
+   "detail": "report 84,754, record 84754"
+  },
+  {
+   "section": "records",
+   "check": "plot audit, spearman of sol momentum and sol flow",
+   "pass": true,
+   "detail": "report 0.648, record 0.6480256045747509"
+  },
+  {
+   "section": "records",
+   "check": "plot audit, weekly refits",
+   "pass": true,
+   "detail": "report 53, record 53"
+  },
+  {
+   "section": "records",
+   "check": "plot audit, average weights: btc momentum positive; both gaps, sol momentum, sol flow, relative flow negative",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "section": "records",
+   "check": "registry, 2024 run: net",
+   "pass": true,
+   "detail": "report 14,357.16, record 14357.155016633838"
+  },
+  {
+   "section": "records",
+   "check": "registry, 2024 run: trades",
+   "pass": true,
+   "detail": "report 234, record 234"
+  },
+  {
+   "section": "records",
+   "check": "registry, 2024 run: sharpe",
+   "pass": true,
+   "detail": "report 1.14, record 1.1360786721157057"
+  },
+  {
+   "section": "records",
+   "check": "registry, 2024 run: model median ic",
+   "pass": true,
+   "detail": "report 0.0524, record 0.05235630302633056"
+  },
+  {
+   "section": "records",
+   "check": "registry, 2024 run: scored rows",
+   "pass": true,
+   "detail": "report 515,933, record 515933"
+  },
+  {
+   "section": "records",
+   "check": "registry, 2024 run: heatmap observations",
+   "pass": true,
+   "detail": "report 84,754, record 84754"
+  },
+  {
+   "section": "records",
+   "check": "registry, holdout run: net",
+   "pass": true,
+   "detail": "report -16,175.41, record -16175.409063786828"
+  },
+  {
+   "section": "records",
+   "check": "registry, holdout run: sharpe",
+   "pass": true,
+   "detail": "report -2.87, record -2.8701189876332616"
+  },
+  {
+   "section": "records",
+   "check": "registry, holdout run: max drawdown",
+   "pass": true,
+   "detail": "report 16,628.98, record 16628.98081739541"
+  },
+  {
+   "section": "records",
+   "check": "registry, holdout run: trades",
+   "pass": true,
+   "detail": "report 468, record 468"
+  },
+  {
+   "section": "records",
+   "check": "slides holdout summary: model median ic",
+   "pass": true,
+   "detail": "report 0.0614, record 0.06140451135119856"
+  },
+  {
+   "section": "records",
+   "check": "slides holdout summary: baseline median ic",
+   "pass": true,
+   "detail": "report 0.0294, record 0.029412276272638243"
+  },
+  {
+   "section": "records",
+   "check": "slides holdout summary: paired ic gain",
+   "pass": true,
+   "detail": "report 0.03130, record 0.03129569249727987"
+  },
+  {
+   "section": "records",
+   "check": "slides holdout summary: ic gain low95",
+   "pass": true,
+   "detail": "report 0.02448, record 0.02447850331717962"
+  },
+  {
+   "section": "records",
+   "check": "slides holdout summary: ic gain high95",
+   "pass": true,
+   "detail": "report 0.04180, record 0.04179572847687876"
+  },
+  {
+   "section": "records",
+   "check": "slides holdout summary: net",
+   "pass": true,
+   "detail": "report -16,175.41, record -16175.409063786828"
+  },
+  {
+   "section": "records",
+   "check": "slides holdout summary: gross",
+   "pass": true,
+   "detail": "report 6,726.71, record 6726.714248181991"
+  },
+  {
+   "section": "records",
+   "check": "slides holdout summary: spread + fees",
+   "pass": true,
+   "detail": "report 22,902.12, record 22902.123311968822"
+  },
+  {
+   "section": "records",
+   "check": "slides holdout summary: sharpe",
+   "pass": true,
+   "detail": "report -2.87, record -2.8701189876332616"
+  },
+  {
+   "section": "records",
+   "check": "slides holdout summary: max drawdown",
+   "pass": true,
+   "detail": "report 16,628.98, record 16628.98081739541"
+  },
+  {
+   "section": "records",
+   "check": "slides holdout summary: trades",
+   "pass": true,
+   "detail": "report 468, record 468"
+  },
+  {
+   "section": "settings",
+   "check": "2024 config: every model and trading parameter the report states",
+   "pass": true,
+   "detail": "24 parameters"
+  },
+  {
+   "section": "settings",
+   "check": "holdout settings: every model and trading parameter the report states",
+   "pass": true,
+   "detail": "24 parameters"
+  },
+  {
+   "section": "settings",
+   "check": "2024 config: dates the report states",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "section": "settings",
+   "check": "holdout settings: dates the report states",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "section": "settings",
+   "check": "2024 config: thresholds 3, 2.5, 2 and slippage 0, 0.5, 1, 2 bps",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "section": "settings",
+   "check": "holdout settings equal the 2024 config on every shared model and trading field",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "section": "settings",
+   "check": "code, config and docs fingerprinted in sources.json are unchanged since the report",
+   "pass": true,
+   "detail": "13 files"
+  },
+  {
+   "section": "latex",
+   "check": "every \\ref points at a \\label",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "section": "latex",
+   "check": "every \\cite has a \\bibitem",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "section": "latex",
+   "check": "every reference in the list is cited in the text",
+   "pass": false,
+   "detail": "never cited: contracts, holdoutmethods"
+  },
+  {
+   "section": "latex",
+   "check": "every included figure file exists",
+   "pass": true,
+   "detail": "4 figures"
+  },
+  {
+   "section": "latex",
+   "check": "the compiled pdf exists",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

@@ -106,7 +106,7 @@ pres.addSection({ title: "Opening" });
   T(s, "SOL", { x: 10.55, y: 3.2, w: 2.3, h: 2.07, fontSize: 30, bold: true, color: WHITE, align: "center", valign: "middle" });
   hx(8.6, 3.7, 1.25, PAPER, RULE);
   hx(11.35, 0.85, 1.0, PAPER, RULE);
-  s.addNotes("Ethan: We are HEX Research. Our project asks whether Bitcoin helps forecast Solana over the next few minutes, and whether that forecast is worth trading. The short version: the forecast holds up on data we had never seen, and the trading rule built on it does not. We will spend most of our time on results.");
+  s.addNotes("Ethan: We are HEX Research, Ethan Tait and Hank Rugg. We built a model that forecasts Solana's next five minutes from one-minute Binance futures data, then tested whether trading it makes money after real costs. I cover the question and the result, Hank covers how it was built and tested, and I close with why the trade fails and how we checked our work.");
 }
 
 // 2  the question
@@ -114,7 +114,7 @@ pres.addSection({ title: "Opening" });
   const s = pres.addSlide({ masterName: "STATEMENT", sectionTitle: "Opening" });
   s.addShape(pres.ShapeType.rect, { x: W / 2 - 0.3, y: 2.25, w: 0.6, h: 0.06, fill: { color: TEAL }, line: { color: TEAL, width: 0 }, objectName: nm("Mark") });
   T(s, "Can Bitcoin tell us where\nSolana is going next?", { x: 1.2, y: 2.6, w: W - 2.4, h: 2.2, fontSize: 44, bold: true, align: "center", valign: "top" });
-  s.addNotes("Ethan: This is the whole project in one question. Solana and Bitcoin move together most of the time. We ask whether Bitcoin's recent behaviour says anything about what Solana does next, beyond what Solana's own history already says.");
+  s.addNotes("Ethan: Solana and Bitcoin move together most of the time. That alone is not useful: by the time you see Bitcoin move, Solana has usually moved too. So we ask something narrower: does Bitcoin's recent behaviour say anything about Solana's next move that Solana's own recent behaviour does not? We compare two models that differ only in that. One sees Solana alone, the other also sees Bitcoin. Any gap between them is what Bitcoin adds.");
 }
 
 // 3  executive summary
@@ -129,7 +129,7 @@ pres.addSection({ title: "Opening" });
   T(s, "−$16,175", { x: 7.25, y: 3.1, w: 5.5, h: 1.6, fontSize: 84, bold: true, color: RUST, valign: "middle" });
   caps(s, "NET P&L AFTER COSTS ON A $100,000 POSITION CAP", 7.25, 4.85, 5.4, INK, { fontSize: 11 });
   T(s, "$6,727 earned before costs, $22,902 paid in spreads and fees", { x: 7.25, y: 5.2, w: 5.4, h: 0.6, fontSize: 14, color: MUTED });
-  s.addNotes("Ethan: Two numbers carry the result, and both come from the holdout: eleven months of data that arrived after the model and trading rule were fixed. On the left, the forecast. Its ranking accuracy is about twice that of a baseline that only sees Solana. On the right, the trade. The same forecast, turned into a simple long-only rule, loses about sixteen thousand dollars on a hundred-thousand-dollar position cap. The rest of the talk explains both numbers.");
+  s.addNotes("Ethan: Both numbers come from the holdout: December 2025 to October 2026, eleven months of data collected after we fixed the model and the trading rule on 2024. The model and the rule were not changed once we saw it. Left, the forecast. Each day we rank about 1,400 five-minute forecasts, rank what actually happened, and correlate the two rankings. Zero is no skill, one is perfect. The model that sees Bitcoin scores 0.061 on a typical day. The baseline, the same model given only Solana's own recent return and its buy-versus-sell volume, scores 0.029. Bitcoin's information roughly doubles the accuracy, and the score is above zero on 87 percent of days. Right, the trade. When the forecast is unusually high we buy up to $100,000 of Solana futures, hold ten minutes and sell, paying the bid-ask spread and exchange fees. That rule made 468 trades and lost $16,175.");
 }
 
 // 4  the idea
@@ -161,7 +161,7 @@ pres.addSection({ title: "Idea and Data" });
   card(s, 8.35, 5.1, 4.38, 1.5);
   caps(s, "WHO WOULD USE IT", 8.6, 5.25, 4, TEAL);
   T(s, "A trader deciding whether the next few minutes are a good time to buy Solana.", { x: 8.6, y: 5.6, w: 3.95, h: 0.9, fontSize: 14 });
-  s.addNotes("Ethan: Here is what relative to Bitcoin means. Suppose Solana rises 0.3 percent in a minute. Bitcoin rose 0.2 percent, and Solana normally moves about 1.3 times as much, so Bitcoin already explains 0.26 of it. The leftover 0.04 percent is Solana's move relative to Bitcoin. That leftover is what we forecast, five minutes ahead. We do this because most of Solana's move is just the crypto market, and a model can look clever simply by riding it.");
+  s.addNotes("Ethan: This is the quantity we forecast. Take a minute where Solana rises 0.30 percent and Bitcoin rises 0.20. Suppose Solana has lately moved 1.3 times as much as Bitcoin. That multiple is its beta. We re-estimate it every minute from the previous seven days of one-minute returns, never using the current minute. Bitcoin then explains 1.3 times 0.20, which is 0.26 percent, and the leftover 0.04 percent is Solana's move relative to Bitcoin. Our target is that leftover summed over the next five minutes, scaled by its recent volatility so quiet and wild days compare. We forecast the leftover because most of Solana's raw move is the whole crypto market moving, which Bitcoin already shows. One consequence matters later: the forecast is about Solana against Bitcoin, but the trade we test buys Solana alone.");
 }
 
 // 5  test design
@@ -257,7 +257,7 @@ pres.addSection({ title: "The Trade" });
   card(s, M, 5.2, CW, 1.35);
   caps(s, "THE MISMATCH TO WATCH", 0.85, 5.33, 4, RUST);
   T(s, "The forecast is about Solana relative to Bitcoin. The position is plain long Solana, with no Bitcoin hedge: Solana can beat Bitcoin and still fall.", { x: 0.85, y: 5.68, w: CW - 0.5, h: 0.8, fontSize: 14 });
-  s.addNotes("Ethan: To ask whether the forecast is worth money we need a trading rule, and we kept it simple. We compare the forecast with its own recent range and act only when it is more than three times its usual size. One minute later we buy Solana at the ask, up to a hundred thousand dollars. We hold ten minutes and sell at the bid, paying fees both ways. Notice the mismatch at the bottom: the forecast is relative to Bitcoin, but the position is plain long Solana. That matters later.");
+  s.addNotes("Hank: To ask whether the forecast is worth money we need a trading rule, and we kept it simple. We compare the forecast with its own recent range and act only when it is more than three times its usual size. One minute later we buy Solana at the ask, up to a hundred thousand dollars. We hold ten minutes and sell at the bid, paying fees both ways. Notice the mismatch at the bottom: the forecast is relative to Bitcoin, but the position is plain long Solana. That matters later.");
 }
 
 // 9  2024
@@ -275,7 +275,7 @@ pres.addSection({ title: "The Trade" });
     { text: "Yet without the five best trades the year loses $5,556.", options: { bullet: true, breakLine: true } },
     { text: "Average day +$39, with a 95% interval from −$25 to +$141: a profit is not established.", options: { bullet: true } },
   ], { x: 8.5, y: 4.2, w: 4.2, h: 2.3, fontSize: 14, paraSpaceAfter: 8 });
-  s.addNotes("Ethan: In 2024, the year we designed on, the rule looks good. It makes about fourteen thousand dollars with a Sharpe ratio above one, and it is profitable in both halves of the year. But look at where the money comes from. Five trades out of 234 make almost twenty thousand dollars. The other 229 trades together lose money. And the confidence interval on the average day includes zero. So even before the holdout, this was a result to be suspicious of.");
+  s.addNotes("Hank: In 2024, the year we designed on, the rule looks good. It makes about fourteen thousand dollars with a Sharpe ratio above one, and it is profitable in both halves of the year. But look at where the money comes from. Five trades out of 234 make almost twenty thousand dollars. The other 229 trades together lose money. And the confidence interval on the average day includes zero. So even before the holdout, this was a result to be suspicious of.");
 }
 
 // 10  holdout
@@ -310,7 +310,7 @@ pres.addSection({ title: "The Trade" });
     { text: "A five-minute edge is real but small.", options: { bullet: true, breakLine: true } },
     { text: "The position is unhedged: Solana can beat Bitcoin and still fall.", options: { bullet: true } },
   ], { x: 8.5, y: 5.15, w: 4.2, h: 1.4, fontSize: 14, paraSpaceAfter: 6 });
-  s.addNotes("Ethan: Why does a working forecast lose money? Costs. Before costs the positions actually earned about sixty-seven hundred dollars, so the forecast was pointing the right way. But trading them cost almost twenty-three thousand, nearly all of it exchange fees. Per round trip, that is about three basis points earned against eleven paid. There is a second reason too: the position is unhedged, so Solana can beat Bitcoin, exactly as forecast, and still go down.");
+  s.addNotes("Ethan: Hank showed the trade losing while the forecast kept working. This is why, in dollars. Measured at mid prices, halfway between the best bid and ask, the 468 positions gained $6,727, so the price did rise after we bought. Then two costs. We buy at the ask and sell at the bid, which cost $2,317. And Binance charges a taker fee, the fee on orders that execute immediately, of 5 basis points, 0.05 percent, on the value of every fill, entry and exit: $20,585. Net, a loss of $16,175. Per trade, positions averaged about $44,000, so the gain is 3 basis points of the position and the cost is 11: ten in fees for the two fills and one in spread. There is a second leak. The forecast says Solana will beat Bitcoin, but the position is Solana alone. If both fall and Solana falls less, the forecast is right and the trade still loses.");
 }
 
 // 12  fee tiers
@@ -324,12 +324,12 @@ pres.addSection({ title: "The Trade" });
       altText: "Holdout net P&L by Binance taker-fee tier: every tier from Regular (5 bps) down to VIP 9 (1.7 bps) is negative; only zero fees is positive" }));
   caps(s, "THE TIER WE WOULD PAY", 9.1, 2.4, 3.6, RUST);
   T(s, "Regular, 5 bps a side", { x: 9.1, y: 2.72, w: 3.63, h: 0.45, fontSize: 20, bold: true, valign: "middle" });
-  T(s, "The rule trades about $3.7M a month, far below any VIP threshold.", { x: 9.1, y: 3.22, w: 3.63, h: 0.75, fontSize: 14, color: MUTED });
+  T(s, "The rule trades about $3.7M a month, below any VIP threshold.", { x: 9.1, y: 3.22, w: 3.63, h: 0.75, fontSize: 14, color: MUTED });
   T(s, "1.1 bps", { x: 9.1, y: 4.1, w: 3.63, h: 0.85, fontSize: 50, bold: true, color: TEAL, valign: "middle" });
   caps(s, "BREAK-EVEN TAKER FEE PER SIDE", 9.1, 4.98, 3.6, INK, { fontSize: 11 });
   T(s, "Binance's lowest published taker tier is 1.7 bps.", { x: 9.1, y: 5.3, w: 3.63, h: 0.6, fontSize: 14, color: MUTED });
   T(s, "Tiers: Binance USD-M futures schedule, taker fee per side. Fees scale with traded value, so each bar is the same trades at a different fee.", { x: 9.1, y: 5.95, w: 3.63, h: 0.65, fontSize: 10, color: MUTED });
-  s.addNotes("Ethan: A fair question is whether a cheaper fee tier would fix this. It would not. This chart reprices the same 468 holdout trades at each Binance futures taker tier. The dark bar is the regular tier, which is what this strategy would actually pay, because it trades only a few million dollars a month. Every tier down to the very lowest still loses. The break-even fee is about one basis point a side, below anything Binance publishes for takers.");
+  s.addNotes("Ethan: Would a cheaper fee tier fix it? Binance lowers the taker fee as your 30-day trading volume grows, and takes 10 percent off if you pay fees in its BNB token. A fee is a fixed fraction of the value traded, so we can reprice the same 468 trades exactly at each tier, leaving the spread cost unchanged. The dark bar is the regular tier, 5 basis points, and it is the one we would pay: the rule trades about $3.7 million a month, below the volume the first discount tier requires. Every tier still loses. With no fees at all it keeps $4,410, the gain minus the spread. Divide that by the $41 million traded and the break-even fee is 1.1 basis points a fill. The cheapest tier on the chart charges 1.7.");
 }
 
 // 13  robustness
@@ -346,7 +346,7 @@ pres.addSection({ title: "Conclusion" });
     T(s, body, { x: x + 0.25, y: y + 0.85, w: cw - 0.5, h: 1.05, fontSize: 14 });
   });
   T(s, "Exploratory and in sample. No holdout was opened for these tests, so they support the main result rather than extend it.", { x: M, y: 6.42, w: CW, h: 0.3, fontSize: 11, color: MUTED });
-  s.addNotes("Ethan: Before settling on this conclusion we pushed further, on 2023 and 2024 only. We added two more coins, hedged with Bitcoin, and stretched the horizon to an hour and two hours. Four things came out. The signal is simple: one feature carries most of it. It is one-sided: coins that fall behind Bitcoin recover, coins that run ahead do not give it back. A hedged trade still loses to fees. And an independent recomputation and a code audit agreed with our pipeline. None of this changed the answer.");
+  s.addNotes("Ethan: Before accepting that answer we tried to break it, on 2023 and 2024 only, so nothing here touches the holdout. We added two coins, XRP and Dogecoin; a hedged trade that shorts Bitcoin against each coin in proportion to its beta; and horizons of 15 minutes, one hour and two hours. Four findings. One, the signal is simple: at one hour a single input, how far the coin has drifted from the path Bitcoin implies over the last hour, forecasts as well as all seven. Two, it is one-sided: coins that fall behind Bitcoin recover 6 to 13 basis points over the next hour; coins that run ahead do not give it back. Three, the hedged trade earns 5 to 8 basis points per round trip and costs about 22, because it trades two instruments in and out. Four, we checked ourselves. Rerunning the paper's 2024 results from raw files on a second machine reproduced all 120 numbers. A code audit found no use of future data and one flaw: our accuracy measure reads slightly high. Corrected, on 2024 the model beats the baseline 1.9 times, not 2.3.");
 }
 
 // 14  final thoughts
@@ -377,7 +377,7 @@ pres.addSection({ title: "Conclusion" });
   T(s, "−$16,175", { x: 11.0, y: zero + 16175 * k + 0.03, w: 1.55, h: 0.28, fontSize: 13, bold: true, align: "center" });
   T(s, "2024", { x: 9.7, y: zero + 0.05, w: 1.55, h: 0.26, fontSize: 11, color: MUTED, align: "center" });
   T(s, "Holdout", { x: 11.0, y: zero - 0.3, w: 1.55, h: 0.26, fontSize: 11, color: MUTED, align: "center", valign: "bottom" });
-  s.addNotes("Hank: So, can Bitcoin tell us where Solana is going next? Yes for the forecast, no for the trade. One: ranking accuracy roughly doubles against a Solana-only baseline, and it holds on eleven months of new data. Two: the simple trade built on it loses sixteen thousand dollars, because it pays three times what it earns. Three: who could still use it. A desk that is buying Solana anyway pays those fees either way, so for that desk the only question is whether the timing helps. On these trades it earned about three basis points before costs. We have not tested it as an execution rule, so that is a lead, not a result. The other routes are much lower fees, longer holds, or a Bitcoin hedge. Thank you. We are happy to take questions.");
+  s.addNotes("Ethan: So, can Bitcoin tell us where Solana is going next? Yes for the forecast, no for the trade. One: Bitcoin's information doubles the ranking accuracy of a Solana-only model, 0.061 against 0.029, on eleven months we never tuned on. Two: trading it with market orders loses $16,175, because each trade earns 3 basis points and pays 11, and no fee tier closes that gap. Three: who could still use it. A desk already buying Solana pays the fees with or without our forecast, so only the timing matters to it. On our trades, buying when the forecast was high was worth about 3 basis points. That average has no error bar yet and is untested as an execution rule, so it is a lead, not a result. Next we would train the model on what the trade actually earns, Solana's own ten-minute move net of costs, and test it on new data. Thank you. We are happy to take questions.");
 }
 
 // =====================================================================================

@@ -1,0 +1,971 @@
+{
+ "report": "reports/final/HEX_project_report.tex",
+ "report_sha256": "1c7386a9d907414dfe0ed34f91fed77300922cadbb16bbcf5447cf2ac12d0ad4",
+ "scope": "2024 development figures only, rerun from raw files with config/presentation.yaml; no saved run read or written",
+ "loader": "csv",
+ "checks": 120,
+ "matched": 120,
+ "failed": [],
+ "results": [
+  {
+   "section": "forecast",
+   "check": "scored observations",
+   "report": "515,933",
+   "rerun": 515933.0,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "days with a defined ic",
+   "report": "364",
+   "rerun": 364.0,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "sol_seven: median daily ic",
+   "report": "0.0524",
+   "rerun": 0.05235630302633056,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "sol_seven: median daily ic, 5 dp",
+   "report": "0.05236",
+   "rerun": 0.05235630302633056,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "sol_seven: positive-ic days %",
+   "report": "81.32",
+   "rerun": 81.31868131868131,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "sol_seven: scaled rmse, 6 dp",
+   "report": "2.129671",
+   "rerun": 2.1296712611980437,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "sol_seven: scaled rmse",
+   "report": "2.1297",
+   "rerun": 2.1296712611980437,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "sol_seven: scaled mae",
+   "report": "1.5135",
+   "rerun": 1.5135313616801835,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "sol_seven: residual rmse bps",
+   "report": "19.892",
+   "rerun": 19.89230011578167,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "own_history: median daily ic",
+   "report": "0.0229",
+   "rerun": 0.0228541343636222,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "own_history: median daily ic, 5 dp",
+   "report": "0.02285",
+   "rerun": 0.0228541343636222,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "own_history: positive-ic days %",
+   "report": "68.96",
+   "rerun": 68.95604395604396,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "own_history: scaled rmse, 6 dp",
+   "report": "2.130073",
+   "rerun": 2.130072569606764,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "own_history: scaled rmse",
+   "report": "2.1301",
+   "rerun": 2.130072569606764,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "own_history: scaled mae",
+   "report": "1.5143",
+   "rerun": 1.5143072149443404,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "own_history: residual rmse bps",
+   "report": "19.898",
+   "rerun": 19.897988671886687,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "own_plus_btc: median daily ic, 5 dp",
+   "report": "0.03417",
+   "rerun": 0.034172092418383,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "own_plus_btc: positive-ic days %",
+   "report": "76.65",
+   "rerun": 76.64835164835165,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "own_plus_btc: scaled rmse, 6 dp",
+   "report": "2.129834",
+   "rerun": 2.1298339899110803,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "zero: scaled rmse",
+   "report": "2.1303",
+   "rerun": 2.1303073179244265,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "zero: scaled mae",
+   "report": "1.5148",
+   "rerun": 1.514831537018455,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "zero: residual rmse bps",
+   "report": "19.898",
+   "rerun": 19.898226220394015,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "ic after adding btc momentum, 4 dp",
+   "report": "0.0342",
+   "rerun": 0.034172092418383,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "sol_seven vs own_history IC_gain estimate",
+   "report": "0.026881",
+   "rerun": 0.026881363890356898,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "sol_seven vs own_history IC_gain low95",
+   "report": "0.018560",
+   "rerun": 0.018560128570118024,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "sol_seven vs own_history IC_gain high95",
+   "report": "0.036367",
+   "rerun": 0.03636652988355079,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "sol_seven vs own_history IC_gain estimate",
+   "report": "0.0269",
+   "rerun": 0.026881363890356898,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "sol_seven vs own_history IC_gain low95",
+   "report": "0.0186",
+   "rerun": 0.018560128570118024,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "sol_seven vs own_history IC_gain high95",
+   "report": "0.0364",
+   "rerun": 0.03636652988355079,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "sol_seven vs own_history MSE_reduction estimate",
+   "report": "0.001704",
+   "rerun": 0.0017040297841439728,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "sol_seven vs own_history MSE_reduction low95",
+   "report": "-0.000471",
+   "rerun": -0.0004708799204828697,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "sol_seven vs own_history MSE_reduction high95",
+   "report": "0.003549",
+   "rerun": 0.0035493809946967538,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "sol_seven vs zero MSE_reduction estimate",
+   "report": "0.002596",
+   "rerun": 0.0025963230445343924,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "sol_seven vs zero MSE_reduction low95",
+   "report": "0.000151",
+   "rerun": 0.00015123228170151496,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "sol_seven vs zero MSE_reduction high95",
+   "report": "0.004926",
+   "rerun": 0.004925820006849734,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "own_plus_btc vs own_history IC_gain estimate",
+   "report": "0.00863",
+   "rerun": 0.00863411070960861,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "own_plus_btc vs own_history IC_gain low95",
+   "report": "0.00641",
+   "rerun": 0.006411835171602702,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "own_plus_btc vs own_history IC_gain high95",
+   "report": "0.01144",
+   "rerun": 0.011440223565806889,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "sol_seven vs own_plus_btc IC_gain estimate",
+   "report": "0.01629",
+   "rerun": 0.016287220798619564,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "sol_seven vs own_plus_btc IC_gain low95",
+   "report": "0.01110",
+   "rerun": 0.011103866594585819,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "forecast",
+   "check": "sol_seven vs own_plus_btc IC_gain high95",
+   "report": "0.02127",
+   "rerun": 0.021268923570002523,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "coefficients",
+   "check": "weekly refits",
+   "report": "53",
+   "rerun": 53.0,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "coefficients",
+   "check": "btc momentum weight positive in every fit",
+   "report": "always positive",
+   "rerun": true,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "coefficients",
+   "check": "15-minute gap weight negative in every fit",
+   "report": "always negative",
+   "rerun": true,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "coefficients",
+   "check": "60-minute gap weight negative in every fit",
+   "report": "always negative",
+   "rerun": true,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "coefficients",
+   "check": "average own_ema3 weight negative",
+   "report": "average negative",
+   "rerun": true,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "coefficients",
+   "check": "average tib weight negative",
+   "report": "average negative",
+   "rerun": true,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "coefficients",
+   "check": "average tib_diff weight negative",
+   "report": "average negative",
+   "rerun": true,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "relative_seven: trades",
+   "report": "234",
+   "rerun": 234.0,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "relative_seven: gross",
+   "report": "24,334.92",
+   "rerun": 24334.917259736307,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "relative_seven: spread cost",
+   "report": "658.73",
+   "rerun": 658.733069003545,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "relative_seven: fees",
+   "report": "9,319.03",
+   "rerun": 9319.029174098547,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "relative_seven: net",
+   "report": "14,357.16",
+   "rerun": 14357.155016634215,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "relative_seven: january-june net",
+   "report": "6,598.38",
+   "rerun": 6598.383445835487,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "relative_seven: july-december net",
+   "report": "7,758.77",
+   "rerun": 7758.77157079873,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "relative_seven: annualized daily sharpe",
+   "report": "1.14",
+   "rerun": 1.1360786721157372,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "relative_seven: max drawdown",
+   "report": "8,194.79",
+   "rerun": 8194.785770411478,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "relative_own_history: trades",
+   "report": "110",
+   "rerun": 110.0,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "relative_own_history: gross",
+   "report": "14,314.18",
+   "rerun": 14314.1817661456,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "relative_own_history: spread cost",
+   "report": "340.02",
+   "rerun": 340.01986877698494,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "relative_own_history: fees",
+   "report": "3,710.83",
+   "rerun": 3710.825069450357,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "relative_own_history: net",
+   "report": "10,263.34",
+   "rerun": 10263.336827918258,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "relative_own_history: january-june net",
+   "report": "11,103.16",
+   "rerun": 11103.163726247287,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "relative_own_history: july-december net",
+   "report": "-839.83",
+   "rerun": -839.8268983290263,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "relative_own_history: annualized daily sharpe",
+   "report": "1.56",
+   "rerun": 1.5590472964065287,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "relative_own_history: max drawdown",
+   "report": "2,080.83",
+   "rerun": 2080.8338858377097,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "calendar days",
+   "report": "366",
+   "rerun": 366.0,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "drawdown as % of budget",
+   "report": "8.19",
+   "rerun": 8.194785770411478,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "mean daily net vs cash",
+   "report": "39.23",
+   "rerun": 39.22719949900059,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "mean daily net vs cash low95",
+   "report": "-25.41",
+   "rerun": -25.414743995449708,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "mean daily net vs cash high95",
+   "report": "140.72",
+   "rerun": 140.7249291550864,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "mean daily net vs relative_own_history",
+   "report": "11.19",
+   "rerun": 11.185295597584584,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "mean daily net vs relative_own_history low95",
+   "report": "-44.00",
+   "rerun": -44.00137653758489,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "mean daily net vs relative_own_history high95",
+   "report": "74.75",
+   "rerun": 74.74889058333686,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "five best trades",
+   "report": "19,912.78",
+   "rerun": 19912.77829797942,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "trading",
+   "check": "net without five best",
+   "report": "-5,555.62",
+   "rerun": -5555.623281345206,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "threshold sensitivity",
+   "check": "relative_seven_gate2.5: trades",
+   "report": "555",
+   "rerun": 555.0,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "threshold sensitivity",
+   "check": "relative_seven_gate2.5: gross",
+   "report": "24,962.51",
+   "rerun": 24962.511060059318,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "threshold sensitivity",
+   "check": "relative_seven_gate2.5: net",
+   "report": "3,983.31",
+   "rerun": 3983.311168360574,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "threshold sensitivity",
+   "check": "relative_seven_gate2.5: max drawdown",
+   "report": "9,963.25",
+   "rerun": 9963.247071243572,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "threshold sensitivity",
+   "check": "relative_seven_gate2.5: net without five best",
+   "report": "-15,929.47",
+   "rerun": -15929.467129618846,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "threshold sensitivity",
+   "check": "relative_seven_gate2: trades",
+   "report": "1301",
+   "rerun": 1301.0,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "threshold sensitivity",
+   "check": "relative_seven_gate2: gross",
+   "report": "26,405.95",
+   "rerun": 26405.94616987385,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "threshold sensitivity",
+   "check": "relative_seven_gate2: net",
+   "report": "-19,579.98",
+   "rerun": -19579.97534805211,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "threshold sensitivity",
+   "check": "relative_seven_gate2: max drawdown",
+   "report": "21,327.44",
+   "rerun": 21327.440665255228,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "threshold sensitivity",
+   "check": "relative_seven_gate2: net without five best",
+   "report": "-39,366.30",
+   "rerun": -39366.29510387271,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "slippage",
+   "check": "net with 0.5 bps extra slippage",
+   "report": "13,425.25",
+   "rerun": 13425.25209922436,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "slippage",
+   "check": "net with 1 bps extra slippage",
+   "report": "12,493.35",
+   "rerun": 12493.349181814505,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "slippage",
+   "check": "net with 2 bps extra slippage",
+   "report": "10,629.54",
+   "rerun": 10629.543346994797,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "survey observations",
+   "report": "85,074",
+   "rerun": 85074.0,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "btc_ema3_15: mean",
+   "report": "0.000",
+   "rerun": -8.738199116124365e-05,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "btc_ema3_15: std",
+   "report": "2.557",
+   "rerun": 2.5574480078120505,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "btc_ema3_15: skew",
+   "report": "-1.276",
+   "rerun": -1.2764927985826189,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "btc_ema3_15: excess kurtosis",
+   "report": "109.432",
+   "rerun": 109.43246692107036,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "gap15: mean",
+   "report": "1.125",
+   "rerun": 1.124625170597839,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "gap15: std",
+   "report": "54.616",
+   "rerun": 54.61611626049858,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "gap15: skew",
+   "report": "0.514",
+   "rerun": 0.5136835610658248,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "gap15: excess kurtosis",
+   "report": "6.854",
+   "rerun": 6.853841952476467,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "gap60: mean",
+   "report": "4.458",
+   "rerun": 4.4576844803243905,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "gap60: std",
+   "report": "108.421",
+   "rerun": 108.42115270011041,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "gap60: skew",
+   "report": "0.601",
+   "rerun": 0.6005825285919075,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "gap60: excess kurtosis",
+   "report": "4.391",
+   "rerun": 4.391428969751334,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "own_ema3: mean",
+   "report": "0.111",
+   "rerun": 0.11130223830530434,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "own_ema3: std",
+   "report": "10.345",
+   "rerun": 10.344881769272513,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "own_ema3: skew",
+   "report": "-1.664",
+   "rerun": -1.6642110927731244,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "own_ema3: excess kurtosis",
+   "report": "85.198",
+   "rerun": 85.19839693784323,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "tib: mean",
+   "report": "-0.008",
+   "rerun": -0.008072045512501534,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "tib: std",
+   "report": "0.118",
+   "rerun": 0.11802524839256344,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "tib: skew",
+   "report": "-0.012",
+   "rerun": -0.011626070873941994,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "tib: excess kurtosis",
+   "report": "-0.069",
+   "rerun": -0.06930544521089743,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "tib_diff: mean",
+   "report": "0.002",
+   "rerun": 0.0020805682957196958,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "tib_diff: std",
+   "report": "0.181",
+   "rerun": 0.18069571509883448,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "tib_diff: skew",
+   "report": "0.026",
+   "rerun": 0.026459884881460734,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "tib_diff: excess kurtosis",
+   "report": "0.284",
+   "rerun": 0.28410807961640616,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "btc_vol: mean",
+   "report": "-7.438",
+   "rerun": -7.437590446215334,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "btc_vol: std",
+   "report": "0.206",
+   "rerun": 0.2056653181337085,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "btc_vol: skew",
+   "report": "0.418",
+   "rerun": 0.4176678392185195,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "btc_vol: excess kurtosis",
+   "report": "-0.504",
+   "rerun": -0.5037013909552059,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "heatmap observations",
+   "report": "84,754",
+   "rerun": 84754.0,
+   "in_report_text": true,
+   "match": true
+  },
+  {
+   "section": "input survey",
+   "check": "spearman, sol momentum and sol flow",
+   "report": "0.648",
+   "rerun": 0.6480256045747493,
+   "in_report_text": true,
+   "match": true
+  }
+ ]
+}

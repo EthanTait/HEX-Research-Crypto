@@ -4,7 +4,7 @@ Hank: this is everything on branch `final-ethan` that is not the deck. The short
 
 ## Status
 
-- In sample only: 2023 to choose, 2024 to check. **No holdout was opened.** January-November 2025 is still unread, and nothing was run on the December 2025-October 2026 archive.
+- In sample only: 2023 to choose, 2024 to check. **No holdout was opened.** This pass read no 2025 row and ran nothing on the December 2025-October 2026 archive. (Hank's holdout run does read September-November 2025, as training history for its first fits; no results exist for that period.)
 - The presentation and paper keep your selected model and results (decision logged in `docs/DECISIONS.md`, 2026-12-15).
 - All numbers below come from `python/scripts/robust_features.py`, `robust_strategy.py` and `robust_sol_check.py`. Every run is in `experiments/registry.jsonl`.
 
