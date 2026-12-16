@@ -93,7 +93,7 @@ pres.addSection({ title: "Opening" });
 {
   const s = pres.addSlide({ masterName: "TITLE", sectionTitle: "Opening" });
   s.addText("Forecasting Solana\nAgainst Bitcoin", { placeholder: "title" });
-  s.addText("A five-minute forecast that holds up on unseen data, and a trading rule that does not", { placeholder: "body" });
+  // no subtitle: taken off by hand in powerpoint on 15 december, kept off here so a rebuild matches
   s.addShape(pres.ShapeType.rect, { x: M, y: 4.08, w: 0.6, h: 0.06, fill: { color: TEAL }, line: { color: TEAL, width: 0 }, objectName: nm("Mark") });
   T(s, "Blockchain, Cryptocurrency and Algorithmic Trading", { x: M, y: 5.55, w: 8, h: 0.3, fontSize: 12, color: MUTED });
   T(s, "Ethan Tait   ·   Hank Rugg", { x: M, y: 6.7, w: 6, h: 0.3, fontSize: 11, bold: true, valign: "middle" });
@@ -106,7 +106,7 @@ pres.addSection({ title: "Opening" });
   T(s, "SOL", { x: 10.55, y: 3.2, w: 2.3, h: 2.07, fontSize: 30, bold: true, color: WHITE, align: "center", valign: "middle" });
   hx(8.6, 3.7, 1.25, PAPER, RULE);
   hx(11.35, 0.85, 1.0, PAPER, RULE);
-  s.addNotes("Ethan: We are HEX Research. Our project asks whether Bitcoin helps forecast Solana over the next few minutes, and whether that forecast is worth trading. The short version is on the slide: the forecast holds up on data we had never seen, and the trading rule built on it does not. We will spend most of our time on results.");
+  s.addNotes("Ethan: We are HEX Research. Our project asks whether Bitcoin helps forecast Solana over the next few minutes, and whether that forecast is worth trading. The short version: the forecast holds up on data we had never seen, and the trading rule built on it does not. We will spend most of our time on results.");
 }
 
 // 2  the question
@@ -359,7 +359,8 @@ pres.addSection({ title: "Conclusion" });
   T(s, "Yes for the forecast. No for the trade.", { x: 4.85, y: 2.7, w: 7.9, h: 0.6, fontSize: 26, bold: true, valign: "middle" });
   [["The forecast holds on unseen data", "Ranking accuracy is about twice the baseline's: daily IC 0.061 against 0.029."],
    ["The trade loses $16,175 after costs", "$6,727 earned, $22,902 paid. No fee tier fixes it."],
-   ["What would change the answer", "Fees near 1 bp a side, or a bigger edge: longer holds, a Bitcoin hedge, or a desk whose costs are already paid."]].forEach(([a, b], i) => {
+   // the implication, not a result: the 3 bps is the holdout gross on these trades, with no execution benchmark behind it
+   ["Who could still use it", "A desk already buying Solana pays these fees anyway. Entry timing earned about 3 bps a trade before costs. Untested as an execution rule."]].forEach(([a, b], i) => {
     const y = 3.5 + i * 1.03;
     hexNo(s, i + 1, 4.85, y + 0.05, 0.5);
     T(s, a, { x: 5.55, y, w: 3.75, h: 0.36, fontSize: 15, bold: true, valign: "middle" });
@@ -376,7 +377,7 @@ pres.addSection({ title: "Conclusion" });
   T(s, "−$16,175", { x: 11.0, y: zero + 16175 * k + 0.03, w: 1.55, h: 0.28, fontSize: 13, bold: true, align: "center" });
   T(s, "2024", { x: 9.7, y: zero + 0.05, w: 1.55, h: 0.26, fontSize: 11, color: MUTED, align: "center" });
   T(s, "Holdout", { x: 11.0, y: zero - 0.3, w: 1.55, h: 0.26, fontSize: 11, color: MUTED, align: "center", valign: "bottom" });
-  s.addNotes("Hank: So, can Bitcoin tell us where Solana is going next? Yes for the forecast, no for the trade. One: ranking accuracy roughly doubles against a Solana-only baseline, and it holds on eleven months of new data. Two: the simple trade built on it loses sixteen thousand dollars, because it pays three times what it earns. Three: what would change the answer is either much lower fees, or a bigger edge per trade, from longer holds, a Bitcoin hedge, or a desk that is paying those costs anyway. Thank you. We are happy to take questions.");
+  s.addNotes("Hank: So, can Bitcoin tell us where Solana is going next? Yes for the forecast, no for the trade. One: ranking accuracy roughly doubles against a Solana-only baseline, and it holds on eleven months of new data. Two: the simple trade built on it loses sixteen thousand dollars, because it pays three times what it earns. Three: who could still use it. A desk that is buying Solana anyway pays those fees either way, so for that desk the only question is whether the timing helps. On these trades it earned about three basis points before costs. We have not tested it as an execution rule, so that is a lead, not a result. The other routes are much lower fees, longer holds, or a Bitcoin hedge. Thank you. We are happy to take questions.");
 }
 
 // =====================================================================================

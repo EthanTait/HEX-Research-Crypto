@@ -4,6 +4,14 @@ Newest entries at the top. One entry per decision: what was decided, why, and wh
 
 ---
 
+### 2026-12-15: The headline stays; "a desk already trading" is the closing implication, not a result
+
+- **Asked (Ethan):** should the headline be an excess return, pitched as "if you are trading the coin anyway, this is how to execute it", or does that change the scope too much.
+- **Decided (Ethan agreed to the wording change):** the headline is unchanged: on the holdout the forecast ranks about 2.1 times as well as the SOL-only baseline, and the trade loses $16,175. The forecast half of that is already an excess-return result, since the target is SOL's return beyond its BTC component. The "trading anyway" pitch becomes the third point on the final slide, worded as an implication and labelled untested.
+- **Why it is not the headline:** (1) the holdout gross, $6,727 or about 3 bps a round trip, has no interval on it; (2) it is the profit of a buy-then-sell rule, not shortfall saved against an execution benchmark, the report says the P&L does not isolate timing skill, and desk execution is outside the selected scope; (3) the rule trades about 1.4 times a day, and on 2024 lowering the threshold from 3 to 2 added 1,067 trades and $2,071 of gross, so the edge sits in rare extreme signals; (4) 2024's gross of $24,335 is carried by five trades.
+- **Follow-up:** `python/scripts/gross_interval.py` puts the report's seven-day block bootstrap on the saved daily gross series for both runs. It reads saved tables only (no fit, no trade simulation) and reproduces the reported net interval before printing anything. It needs Hank's saved runs and has not been run. If the holdout interval excludes zero, the 3 bps can be stated as a finding; otherwise it is a point estimate.
+- **Also:** the title-slide subtitle was removed by hand (Ethan); the generator was updated to match. Talk script added at `reports/slides/HEX_Final_Deck_script.md`.
+
 ### 2026-12-15: Present the original strategy; the robustness pass is supporting evidence and 2025 stays closed
 
 - **Decided (Ethan):** stick with the selected model and results Hank finalized (five-minute BTC-relative SOL forecast, long-only application, one 2024 development year and the December 2025-October 2026 holdout). "Our results are not that bad and aren't much better when doing a lot more."

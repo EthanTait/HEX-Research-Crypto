@@ -7,7 +7,9 @@
 - Every reported figure comes from `reports/final/HEX_project_report.tex` as pushed on 15 December (the rerun 2024 numbers: 234 trades, $14,357.16). 40 figures were checked against the report.
 - Derived on the slides, not in the report: the 2.1x accuracy ratio, the 3 bps earned against 11 bps paid per round trip, and the fee-tier chart with its 1.1 bps break-even (slide 12). All three are arithmetic on the report's holdout totals. The VIP fee rates on slide 12 are not confirmed; see `reports/robustness/README.md`.
 - Slide 13 and appendix A3-A4 summarise the in-sample robustness pass in `reports/robustness/`.
-- `generator/build_deck.js` and `generator/numbers.json` generated the file. Edit the PowerPoint directly for small changes.
+- `generator/build_deck.js` and `generator/numbers.json` generated the file. Small changes can be made in PowerPoint, but mirror them in the generator or the next rebuild drops them.
+- [HEX_Final_Deck_script.md](HEX_Final_Deck_script.md) is the talk script: the speaker notes word for word, a run of show with timings (about 8:40 read straight through), and likely questions with the slide to point to. The speaker split in it is a proposal.
+- Changed on the evening of 15 December: the title slide has no subtitle (removed by hand, generator updated to match), and the third point on slide 14 is now "Who could still use it": a desk already buying Solana pays the fees anyway, and entry timing earned about 3 bps a trade before costs. That line is an implication, not a result, and says so. `python/scripts/gross_interval.py` puts the report's block-bootstrap interval on that 3 bps from the saved holdout run; it has not been run yet (the saved runs are on Hank's machine).
 
 ## Google Slides deck (Hank)
 
